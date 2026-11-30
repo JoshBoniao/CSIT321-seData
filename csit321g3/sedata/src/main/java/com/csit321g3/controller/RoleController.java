@@ -31,7 +31,7 @@ public class RoleController {
         return roleService.postRole(role);
     }
 
-    @GetMapping("/getAll")
+    @GetMapping("/get")
     public List<Role> getAllRoles() {
         return roleService.getAllRoles();
     }
