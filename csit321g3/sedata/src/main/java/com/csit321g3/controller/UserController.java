@@ -18,7 +18,7 @@ import com.csit321g3.entity.User;
 import com.csit321g3.service.UserService;
 
 @RestController
-@RequestMapping(method = RequestMethod.GET, path = "/api/user")
+@RequestMapping(method = RequestMethod.GET, path = "/user/api")
 public class UserController {
 
     @Autowired
@@ -28,25 +28,25 @@ public class UserController {
     }
 
     // C - Create
-    @PostMapping("/postNewUser")
+    @PostMapping("/post")
     public User postUser(@RequestBody User user) {
         return userv.postUser(user);
     }
 
     // R - Read
-    @GetMapping("/getAllUsers")
+    @GetMapping("/get")
     public List<User> getAllUsers() {
         return userv.getAllUsers();
     }
 
     // U - Update
-    @PutMapping("/putUserDetails")
-    public User putUserDetails(@RequestParam Integer id, @RequestBody User newUserDetails) {
+    @PutMapping("/put/{id}")
+    public User putUserDetails(@PathVariable Integer id, @RequestBody User newUserDetails) {
         return userv.putUserDetails(id, newUserDetails);
     }
 
     // D - Delete
-    @DeleteMapping("/deleteUser/{id}")
+    @DeleteMapping("/delete/{id}")
     public String deleteUser(@PathVariable Integer id) {
         return userv.deleteUser(id);
     }
