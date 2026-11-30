@@ -14,10 +14,8 @@ import com.csit321g3.entity.Role;
 import com.csit321g3.service.RoleService;
 import java.util.List;
 
-
-
 @RestController
-@RequestMapping (method = RequestMethod.GET, value = "/role/api")
+@RequestMapping(method = RequestMethod.GET, value = "/role/api")
 public class RoleController {
     @Autowired
     private RoleService roleService;
@@ -31,7 +29,7 @@ public class RoleController {
         return roleService.postRole(role);
     }
 
-    @GetMapping("/getAll")
+    @GetMapping("/get")
     public List<Role> getAllRoles() {
         return roleService.getAllRoles();
     }

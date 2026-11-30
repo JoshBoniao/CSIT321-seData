@@ -41,8 +41,8 @@ public class CourseController {
     }
 
     // U - Update
-    @PutMapping("/put")
-    public Course putCourse(@RequestParam Integer id, @RequestBody Course newCourseDetails) {
+    @PutMapping("/put/{id}")
+    public Course putCourse(@PathVariable Integer id, @RequestBody Course newCourseDetails) {
         return courseservice.putCourse(id, newCourseDetails);
     }
 
