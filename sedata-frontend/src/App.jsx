@@ -1,6 +1,8 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import AuthPage from "./pages/AuthPage";
-import { StudentDashboard, TeacherDashboard } from "./pages/Dashboards";
+import { TeacherDashboard } from "./pages/Dashboards";
+import StudentDashboard from "./pages/student/StudentDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
