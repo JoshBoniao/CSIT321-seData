@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 @RestController
-@RequestMapping(method = RequestMethod.GET, path = "/assignment/api")
+@RequestMapping(method = RequestMethod.GET, path = "/api/assignment")
 @CrossOrigin(origins = "http://localhost:3000")
 public class AssignmentController {
     @Autowired
@@ -25,20 +25,20 @@ public class AssignmentController {
     }
 
     // C - Create
-    @PostMapping("/postNewAssignment")
+    @PostMapping("/post")
     public Assignment postAssignment(@RequestBody Assignment assignment) {
         return assserv.postAssignment(assignment);
     }
 
     // R - Read
-    @GetMapping("/getAllAssignments")
+    @GetMapping("/get")
     public List<Assignment> getAllAssignments() {
         return assserv.getAllAssignments();
     }
 
     // U - Update
-    @PutMapping("/putAssignment")
-    public Assignment putAssignment(@RequestParam Long id, @RequestBody Assignment newAssignmentDetails) {
+    @PutMapping("/put/{id}")
+    public Assignment putAssignment(@PathVariable Long id, @RequestBody Assignment newAssignmentDetails) {
         return assserv.putAssignment(id, newAssignmentDetails);
     }
 

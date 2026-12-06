@@ -3,7 +3,6 @@ package com.csit321g3.controller;
 import com.csit321g3.entity.Challenge;
 import com.csit321g3.service.ChallengeService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,7 +11,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/challenges")
-@Profile("submission-dev")
 public class ChallengeController {
 
     @Autowired
@@ -34,7 +32,7 @@ public class ChallengeController {
     }
 
     // Retrieve all challenges
-    @GetMapping("/getAll")
+    @GetMapping("/get")
     public List<Challenge> getAllChallenges() {
         return challengeService.getAllChallenges();
     }

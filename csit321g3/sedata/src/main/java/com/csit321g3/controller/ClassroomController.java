@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 @RestController
-@RequestMapping(method = RequestMethod.GET, path = "/classroom/api")
+@RequestMapping(method = RequestMethod.GET, path = "/api/classroom")
 @CrossOrigin(origins = "http://localhost:3000")
 public class ClassroomController {
     @Autowired
@@ -25,13 +25,13 @@ public class ClassroomController {
     }
 
     // C - Create
-    @PostMapping("/postNewClassroom")
+    @PostMapping("/post")
     public Classroom postClassroom(@RequestBody Classroom classroom) {
         return cserv.postClassroom(classroom);
     }
 
     // R - Read
-    @GetMapping("/getAllClassrooms")
+    @GetMapping("/get")
     public List<Classroom> getAllClassrooms() {
         return cserv.getAllClassrooms();
     }

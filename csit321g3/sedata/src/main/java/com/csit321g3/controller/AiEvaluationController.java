@@ -3,7 +3,6 @@ package com.csit321g3.controller;
 import com.csit321g3.entity.AiEvaluation;
 import com.csit321g3.service.AiEvaluationService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,7 +10,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/evaluations")
-@Profile("submission-dev")
 public class AiEvaluationController {
 
     @Autowired
@@ -32,7 +30,7 @@ public class AiEvaluationController {
     }
 
     // Retrieve all evaluations
-    @GetMapping("/getAll")
+    @GetMapping("/get")
     public List<AiEvaluation> getAllEvaluations() {
         return aiEvaluationService.getAllEvaluations();
     }

@@ -15,7 +15,7 @@ import com.csit321g3.service.RoleService;
 import java.util.List;
 
 @RestController
-@RequestMapping(method = RequestMethod.GET, value = "/role/api")
+@RequestMapping(method = RequestMethod.GET, value = "/api/role")
 public class RoleController {
     @Autowired
     private RoleService roleService;

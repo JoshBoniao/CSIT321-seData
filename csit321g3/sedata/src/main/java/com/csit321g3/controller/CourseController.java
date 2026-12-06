@@ -18,7 +18,7 @@ import com.csit321g3.entity.Course;
 import com.csit321g3.service.CourseService;
 
 @RestController
-@RequestMapping(path = "/course/api")
+@RequestMapping(path = "/api/course")
 // @CrossOrigin(origins = "http://localhost:3000")
 public class CourseController {
 

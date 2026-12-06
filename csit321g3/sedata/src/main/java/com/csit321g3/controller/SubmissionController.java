@@ -3,7 +3,6 @@ package com.csit321g3.controller;
 import com.csit321g3.entity.Submission;
 import com.csit321g3.service.SubmissionService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,7 +10,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/submissions")
-@Profile("submission-dev")
 public class SubmissionController {
 
     @Autowired
@@ -32,7 +30,7 @@ public class SubmissionController {
     }
 
     // Retrieve all submissions
-    @GetMapping("/getAll")
+    @GetMapping("/get")
     public List<Submission> getAllSubmissions() {
         return submissionService.getAllSubmissions();
     }

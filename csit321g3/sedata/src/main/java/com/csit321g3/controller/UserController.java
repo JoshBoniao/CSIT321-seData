@@ -18,7 +18,7 @@ import com.csit321g3.entity.User;
 import com.csit321g3.service.UserService;
 
 @RestController
-@RequestMapping(method = RequestMethod.GET, path = "/user/api")
+@RequestMapping(method = RequestMethod.GET, path = "/api/user")
 public class UserController {
 
     @Autowired
