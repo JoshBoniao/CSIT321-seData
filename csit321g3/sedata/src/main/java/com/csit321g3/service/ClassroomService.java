@@ -1,0 +1,57 @@
+package com.csit321g3.service;
+import com.csit321g3.entity.Classroom;
+import com.csit321g3.repository.ClassroomRepository;
+import java.util.List;
+import java.util.NoSuchElementException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+@Service
+public class ClassroomService {
+    @Autowired
+    ClassroomRepository crepo;
+
+    public ClassroomService() {
+    }
+
+    // C - Create
+    public Classroom postClassroom(Classroom classroom) {
+        if (classroom.getClassCode() == null || classroom.getClassCode().isBlank()) {
+            String code;
+            do {
+                code = Classroom.generateClassCode();
+            } while (crepo.existsByClassCode(code));
+            classroom.setClassCode(code);
+        }
+        return crepo.save(classroom);
+    }
+
+    // R - Read
+    public List<Classroom> getAllClassrooms() {
+        return crepo.findAll();
+    }
+
+    public Classroom getClassroomById(Long id) {
+        return crepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Classroom " + id + " does not exist!"));
+    }
+
+    // U - Update
+    public Classroom putClassroom(Long id, Classroom newClassroomDetails) {
+        Classroom classroom = crepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Classroom " + id + " does not exist!"));
+        classroom.setName(newClassroomDetails.getName());
+        if (newClassroomDetails.getClassCode() != null && !newClassroomDetails.getClassCode().isBlank()) {
+            classroom.setClassCode(newClassroomDetails.getClassCode());
+        }
+        return crepo.save(classroom);
+    }
+
+    // D - Delete
+    public String deleteClassroom(Long id) {
+        if (crepo.existsById(id)) {
+            crepo.deleteById(id);
+            return "Classroom " + id + " is successfully deleted!";
+        }
+        return "Classroom " + id + " does not exist!";
+    }
+}
