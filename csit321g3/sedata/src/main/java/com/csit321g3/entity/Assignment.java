@@ -1,0 +1,77 @@
+package com.csit321g3.entity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.Instant;
+@Entity
+@Table(name = "assignment")
+public class Assignment {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "classroom_id")
+    private Long classroomId;
+
+    private String title;
+
+    @Column(columnDefinition = "TEXT")
+    private String instructions;
+
+    @Column(name = "due_date")
+    private Instant dueDate;
+
+    public Assignment() {
+    }
+
+    public Assignment(Long id, Long classroomId, String title, String instructions, Instant dueDate) {
+        this.id = id;
+        this.classroomId = classroomId;
+        this.title = title;
+        this.instructions = instructions;
+        this.dueDate = dueDate;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getClassroomId() {
+        return classroomId;
+    }
+
+    public void setClassroomId(Long classroomId) {
+        this.classroomId = classroomId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getInstructions() {
+        return instructions;
+    }
+
+    public void setInstructions(String instructions) {
+        this.instructions = instructions;
+    }
+
+    public Instant getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(Instant dueDate) {
+        this.dueDate = dueDate;
+    }
+}
