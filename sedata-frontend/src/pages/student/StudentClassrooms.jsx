@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import StudentLayout from "../../components/student/StudentLayout";
 import { getClassrooms } from "../../services/classroomService";
 import {
@@ -7,25 +8,41 @@ import {
   joinClassroom,
 } from "../../services/enrollmentService";
 
+
 function ClassroomCard({ classroom }) {
   return (
-    <article className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#dce5ea] bg-[#f8fafc] p-4">
-      <div>
-        <h3 className="font-semibold text-[#105f5b]">
-          {classroom.name}
-        </h3>
+    <Link
+      to={`/student-classrooms/${classroom.id}`}
+      className="block rounded-lg focus-visible:outline-2 focus-visible:outline-[#105f5b]"
+    >
+      <article className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#dce5ea] bg-[#f8fafc] p-4 transition-colors hover:border-[#105f5b] hover:bg-[#e1f2ed]">
+        <div>
+          <h3 className="font-semibold text-[#105f5b]">
+            {classroom.name}
+          </h3>
 
-        <p className="mt-1 text-xs text-[#546b7d]">
-          Enrolled classroom
-        </p>
-      </div>
+          <p className="mt-1 text-xs text-[#546b7d]">
+            Enrolled classroom
+          </p>
+        </div>
 
-      <span className="rounded-full bg-[#e1edf7] px-3 py-1 text-xs font-semibold text-[#23465a]">
-        {classroom.classCode}
-      </span>
-    </article>
+        <div className="flex items-center gap-3">
+          <span className="rounded-full bg-[#e1edf7] px-3 py-1 text-xs font-semibold text-[#23465a]">
+            {classroom.classCode}
+          </span>
+
+          <span
+            aria-hidden="true"
+            className="text-lg text-[#105f5b]"
+          >
+            &rarr;
+          </span>
+        </div>
+      </article>
+    </Link>
   );
 }
+
 
 export default function StudentClassrooms() {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
