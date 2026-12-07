@@ -1,18 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { logAction } from '../api/auditLogs.js'
+import { logAction } from '../../api/auditLog.js'
 import {
   createClassroom,
   deleteClassroom,
   getClassrooms,
   updateClassroom,
-} from '../api/classrooms.js'
-import Card from '../components/Card.jsx'
-import PageHeader from '../components/PageHeader.jsx'
-import Status from '../components/Status.jsx'
-import { inputClass, labelClass, linkButton, primaryButton } from '../components/ui.js'
-import { formatDate } from '../format.js'
-import { useCurrentUser, useFetch } from '../hooks.js'
+} from '../../api/classroom.js'
+import Card from '../../components/Card.jsx'
+import PageHeader from '../../components/PageHeader.jsx'
+import Status from '../../components/Status.jsx'
+import { inputClass, labelClass, linkButton, primaryButton } from '../../components/ui.js'
+import { formatDate } from '../../format.js'
+import { useCurrentUser, useFetch } from '../../hooks.js'
 
 function TeacherClassroom() {
   const { currentUser } = useCurrentUser()
