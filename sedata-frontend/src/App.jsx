@@ -14,6 +14,7 @@ import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentClassrooms from "./pages/student/StudentClassrooms";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from './pages/teacher/TeacherClassroom.jsx'
+import AssignmentForm from './pages/teacher/AssignmentForm.jsx'
 
 function getStoredUser() {
   try {
@@ -74,6 +75,8 @@ export default function App() {
 
         <Route element={<TeacherLayout />}>
           <Route path="classrooms" element={<TeacherClassroom />} />
+          <Route path="classrooms/:classroomId/assignments/new" element={<AssignmentForm />} />
+          <Route path="assignments/:id/edit" element={<AssignmentForm />} />
           {/* Teacher pages are added here */}
         </Route>
 
