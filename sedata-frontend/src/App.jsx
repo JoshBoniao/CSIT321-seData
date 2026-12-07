@@ -7,6 +7,7 @@ import {
 } from "react-router-dom";
 
 import AuthPage from "./pages/AuthPage";
+import TeacherLayout from './components/teacher/TeacherLayout.jsx'
 import { TeacherDashboard } from "./pages/Dashboards";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentClassrooms from "./pages/student/StudentClassrooms";
@@ -31,6 +32,10 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        
+        <Route element={<TeacherLayout />}>
+          {/* teacher pages are added here, one per step */}
+        </Route>
 
         <Route
           path="/student-classrooms"
