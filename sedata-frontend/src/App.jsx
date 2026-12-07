@@ -14,7 +14,7 @@ import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentClassrooms from "./pages/student/StudentClassrooms";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from './pages/teacher/TeacherClassroom.jsx'
-import AssignmentForm from './pages/AssignmentForm.jsx'
+import AssignmentForm from './pages/teacher/AssignmentForm.jsx'
 
 function getStoredUser() {
   try {
