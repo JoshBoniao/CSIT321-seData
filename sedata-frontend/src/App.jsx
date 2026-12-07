@@ -1,9 +1,4 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -14,10 +9,11 @@ import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentClassrooms from "./pages/student/StudentClassrooms";
 import StudentClassroomDetails from "./pages/student/StudentClassroomDetails";
 import StudentAssignmentDetails from "./pages/student/StudentAssignmentDetails";
+import StudentMySubmissions from "./pages/student/StudentMySubmissions";
 import ProtectedRoute from "./components/ProtectedRoute";
-import TeacherClassroom from './pages/teacher/TeacherClassroom.jsx'
-import AssignmentForm from './pages/teacher/AssignmentForm.jsx'
-import RubricManagement from './pages/teacher/RubricManagement.jsx'
+import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
+import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
+import RubricManagement from "./pages/teacher/RubricManagement.jsx";
 function getStoredUser() {
   try {
     return JSON.parse(localStorage.getItem("user") || "null");
@@ -31,13 +27,12 @@ function HomeRedirect() {
   const user = getStoredUser();
 
   if (user?.role === "teacher") {
-    return <Navigate to="/teacher-dashboard" replace />; 
+    return <Navigate to="/teacher-dashboard" replace />;
   }
 
   if (user?.role === "student") {
     return <Navigate to="/student-dashboard" replace />;
   }
-
 
   return <Navigate to="/login" replace />;
 }
@@ -46,25 +41,13 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route
-          path="/"
-          element={<HomeRedirect />}
-        />
+        <Route path="/" element={<HomeRedirect />} />
 
-        <Route
-          path="/login"
-          element={<LoginPage />}
-        />
+        <Route path="/login" element={<LoginPage />} />
 
-        <Route
-          path="/register"
-          element={<RegisterPage />}
-        />
+        <Route path="/register" element={<RegisterPage />} />
 
-        <Route
-          path="/account-settings"
-          element={<AccountSettingsPage />}
-        />
+        <Route path="/account-settings" element={<AccountSettingsPage />} />
 
         <Route
           path="/student-dashboard"
@@ -77,7 +60,10 @@ export default function App() {
 
         <Route element={<TeacherLayout />}>
           <Route path="classrooms" element={<TeacherClassroom />} />
-          <Route path="classrooms/:classroomId/assignments/new" element={<AssignmentForm />} />
+          <Route
+            path="classrooms/:classroomId/assignments/new"
+            element={<AssignmentForm />}
+          />
           <Route path="assignments/:id/edit" element={<AssignmentForm />} />
           <Route path="rubrics" element={<RubricManagement />} />
           {/* Teacher pages are added here */}
@@ -98,7 +84,7 @@ export default function App() {
             <ProtectedRoute allowedRole="student">
               <StudentClassroomDetails />
             </ProtectedRoute>
-         }
+          }
         />
 
         <Route
@@ -106,6 +92,15 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="student">
               <StudentAssignmentDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student-submissions"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentMySubmissions />
             </ProtectedRoute>
           }
         />

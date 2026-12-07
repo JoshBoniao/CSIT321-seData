@@ -25,10 +25,10 @@ public class Submission {
 
     private LocalDateTime delete_after;
 
-    @JsonIgnore
     @Column(length = 255)
     private String attachment_name;
 
+    @JsonIgnore
     @Column(length = 255)
     private String attachment_path;
 
