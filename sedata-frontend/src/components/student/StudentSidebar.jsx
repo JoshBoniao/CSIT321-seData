@@ -12,7 +12,7 @@ const menuItems = [
     label: "Classrooms",
     path: "/student-classrooms",
     icon: "▤",
-    available: false,
+    available: true,
   },
   {
     label: "Assignments",
