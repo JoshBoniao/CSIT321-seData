@@ -1,18 +1,18 @@
 import { useState } from 'react'
-import { getAssignments } from '../api/assignments.js'
-import { logAction } from '../api/auditLogs.js'
+import { getAssignments } from '../../api/assignments.js'
+import { logAction } from '../../api/auditLog.js'
 import {
   createCriterion,
   deleteCriterion,
   getCriteria,
   updateCriterion,
-} from '../api/rubricCriteria.js'
-import { createRubric, deleteRubric, getRubrics, updateRubric } from '../api/rubrics.js'
-import Card from '../components/Card.jsx'
-import PageHeader from '../components/PageHeader.jsx'
-import Status from '../components/Status.jsx'
-import { inputClass, labelClass, linkButton, primaryButton } from '../components/ui.js'
-import { useCurrentUser, useFetch } from '../hooks.js'
+} from '../../api/rubricCriteria.js'
+import { createRubric, deleteRubric, getRubrics, updateRubric } from '../../api/rubrics.js'
+import Card from '../../components/Card.jsx'
+import PageHeader from '../../components/PageHeader.jsx'
+import Status from '../../components/Status.jsx'
+import { inputClass, labelClass, linkButton, primaryButton } from '../../components/ui.js'
+import { useCurrentUser, useFetch } from '../../hooks.js'
 
 function loadRubrics() {
   return Promise.all([getAssignments(), getRubrics(), getCriteria()]).then(
