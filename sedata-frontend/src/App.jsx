@@ -1,15 +1,26 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+
 import AuthPage from "./pages/AuthPage";
 import { TeacherDashboard } from "./pages/Dashboards";
 import StudentDashboard from "./pages/student/StudentDashboard";
+import StudentClassrooms from "./pages/student/StudentClassrooms";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route
+          path="/"
+          element={<Navigate to="/login" replace />}
+        />
+
         <Route path="/login" element={<AuthPage />} />
 
         <Route
@@ -17,6 +28,15 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="student">
               <StudentDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student-classrooms"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentClassrooms />
             </ProtectedRoute>
           }
         />
