@@ -15,7 +15,7 @@ import StudentClassrooms from "./pages/student/StudentClassrooms";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from './pages/teacher/TeacherClassroom.jsx'
 import AssignmentForm from './pages/teacher/AssignmentForm.jsx'
-
+import RubricManagement from './pages/teacher/RubricManagement.jsx'
 function getStoredUser() {
   try {
     return JSON.parse(localStorage.getItem("user") || "null");
@@ -77,6 +77,7 @@ export default function App() {
           <Route path="classrooms" element={<TeacherClassroom />} />
           <Route path="classrooms/:classroomId/assignments/new" element={<AssignmentForm />} />
           <Route path="assignments/:id/edit" element={<AssignmentForm />} />
+          <Route path="rubrics" element={<RubricManagement />} />
           {/* Teacher pages are added here */}
         </Route>
 
