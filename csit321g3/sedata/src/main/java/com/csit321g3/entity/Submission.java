@@ -2,6 +2,7 @@ package com.csit321g3.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "submission")
@@ -23,6 +24,18 @@ public class Submission {
     private LocalDateTime submitted_at;
 
     private LocalDateTime delete_after;
+
+    @JsonIgnore
+    @Column(length = 255)
+    private String attachment_name;
+
+    @Column(length = 255)
+    private String attachment_path;
+
+    @Column(length = 150)
+    private String attachment_type;
+
+    private Long attachment_size;
 
     public Submission() {
     }
@@ -73,6 +86,38 @@ public class Submission {
 
     public void setDelete_after(LocalDateTime delete_after) {
         this.delete_after = delete_after;
+    }
+
+    public String getAttachment_name() {
+        return attachment_name;
+    }
+
+    public void setAttachment_name(String attachment_name) {
+        this.attachment_name = attachment_name;
+    }
+
+    public String getAttachment_path() {
+        return attachment_path;
+    }
+
+    public void setAttachment_path(String attachment_path) {
+        this.attachment_path = attachment_path;
+    }
+
+    public String getAttachment_type() {
+        return attachment_type;
+    }
+
+    public void setAttachment_type(String attachment_type) {
+        this.attachment_type = attachment_type;
+    }
+
+    public Long getAttachment_size() {
+        return attachment_size;
+    }
+
+    public void setAttachment_size(Long attachment_size) {
+        this.attachment_size = attachment_size;
     }
 
     public boolean isExpired() {

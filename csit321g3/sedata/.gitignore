@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Student submission attachments
+/uploads/

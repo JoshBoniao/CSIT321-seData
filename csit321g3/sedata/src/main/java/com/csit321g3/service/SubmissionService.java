@@ -4,6 +4,9 @@ import com.csit321g3.entity.Submission;
 import com.csit321g3.repository.SubmissionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.nio.file.Path;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -14,25 +17,110 @@ public class SubmissionService {
     @Autowired
     private SubmissionRepository submissionRepository;
 
-    // Create a submission
-    public Submission submit(Submission submission) {
+    @Autowired
+    private AttachmentStorageService attachmentStorageService;
 
-        if (submission.getContent() == null ||
-                submission.getContent().isBlank()) {
-            throw new IllegalArgumentException(
-                    "Submission content cannot be empty.");
-        }
+    // Preserve existing text-only submission support
+    public Submission submit(Submission submission) {
+        return submit(submission, null);
+    }
+
+    // Create a submission with an optional attachment
+    public Submission submit(
+            Submission submission,
+            MultipartFile attachment) {
 
         if (submission.getAssignment_id() == null ||
                 submission.getStudent_id() == null) {
+
             throw new IllegalArgumentException(
                     "Assignment ID and Student ID are required.");
+        }
+
+        boolean hasContent = submission.getContent() != null &&
+                !submission.getContent().isBlank();
+
+        boolean hasAttachment = attachment != null &&
+                !attachment.isEmpty();
+
+        if (!hasContent && !hasAttachment) {
+            throw new IllegalArgumentException(
+                    "Provide a written response or attach a file.");
         }
 
         submission.setId(null);
         submission.setSubmitted_at(LocalDateTime.now());
 
-        return submissionRepository.save(submission);
+        submission.setContent(
+                hasContent
+                        ? submission.getContent().trim()
+                        : "");
+
+        // Reset client-supplied attachment metadata
+        submission.setAttachment_name(null);
+        submission.setAttachment_path(null);
+        submission.setAttachment_type(null);
+        submission.setAttachment_size(null);
+
+        String storedFilename = null;
+
+        try {
+            if (hasAttachment) {
+
+                attachmentStorageService.validateFile(attachment);
+
+                storedFilename = attachmentStorageService.storeFile(attachment);
+
+                submission.setAttachment_name(
+                        attachmentStorageService
+                                .getOriginalFilename(attachment));
+
+                submission.setAttachment_path(storedFilename);
+
+                submission.setAttachment_type(
+                        attachment.getContentType());
+
+                submission.setAttachment_size(
+                        attachment.getSize());
+            }
+
+            return submissionRepository.save(submission);
+
+        } catch (IOException exception) {
+
+            cleanupFailedAttachment(storedFilename);
+
+            throw new IllegalStateException(
+                    "Unable to store the attachment.",
+                    exception);
+
+        } catch (RuntimeException exception) {
+
+            cleanupFailedAttachment(storedFilename);
+
+            throw exception;
+        }
+    }
+
+    private void cleanupFailedAttachment(
+            String storedFilename) {
+
+        if (storedFilename == null) {
+            return;
+        }
+
+        try {
+            attachmentStorageService.deleteFile(storedFilename);
+
+        } catch (IOException exception) {
+
+            java.util.logging.Logger
+                    .getLogger(SubmissionService.class.getName())
+                    .log(
+                            java.util.logging.Level.SEVERE,
+                            "Failed to clean up attachment.",
+                            exception);
+        }
     }
 
     // Retrieve all submissions
@@ -47,9 +135,47 @@ public class SubmissionService {
                         "Submission not found."));
     }
 
-    // Delete a submission
-    public void deleteSubmission(Integer id) {
+    // Retrieve a submission's stored attachment
+    public Path getSubmissionAttachment(Integer id)
+            throws IOException {
+
         Submission submission = getSubmissionById(id);
+
+        String storedFilename = submission.getAttachment_path();
+
+        if (storedFilename == null ||
+                storedFilename.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "This submission has no attachment.");
+        }
+
+        return attachmentStorageService.getFile(
+                storedFilename);
+    }
+
+    // Delete a submission and its attachment
+    public void deleteSubmission(Integer id) {
+
+        Submission submission = getSubmissionById(id);
+
+        String storedFilename = submission.getAttachment_path();
+
         submissionRepository.delete(submission);
+
+        if (storedFilename != null &&
+                !storedFilename.isBlank()) {
+
+            try {
+                attachmentStorageService.deleteFile(
+                        storedFilename);
+
+            } catch (IOException exception) {
+
+                throw new IllegalStateException(
+                        "Submission deleted, but attachment cleanup failed.",
+                        exception);
+            }
+        }
     }
 }

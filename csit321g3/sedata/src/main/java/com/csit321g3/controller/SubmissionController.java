@@ -5,6 +5,8 @@ import com.csit321g3.service.SubmissionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -29,6 +31,40 @@ public class SubmissionController {
         }
     }
 
+    // Create submission with optional file attachment
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> uploadSubmission(
+            @RequestParam("assignment_id") Integer assignmentId,
+            @RequestParam("student_id") Integer studentId,
+            @RequestParam(value = "content", required = false) String content,
+            @RequestParam(value = "attachment", required = false) MultipartFile attachment) {
+
+        try {
+            Submission submission = new Submission();
+
+            submission.setAssignment_id(assignmentId);
+            submission.setStudent_id(studentId);
+            submission.setContent(content);
+
+            Submission savedSubmission = submissionService.submit(
+                    submission,
+                    attachment);
+
+            return ResponseEntity.status(201)
+                    .body(savedSubmission);
+
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity.badRequest()
+                    .body(e.getMessage());
+
+        } catch (IllegalStateException e) {
+
+            return ResponseEntity.internalServerError()
+                    .body("Unable to save submission.");
+        }
+    }
+
     // Retrieve all submissions
     @GetMapping("/get")
     public List<Submission> getAllSubmissions() {
@@ -48,15 +84,24 @@ public class SubmissionController {
         }
     }
 
-    // Delete submission
+    // Delete submission and associated attachment
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<?> deleteSubmission(
             @PathVariable Integer id) {
 
         try {
+
             submissionService.deleteSubmission(id);
+
             return ResponseEntity.noContent().build();
+
+        } catch (IllegalStateException e) {
+
+            return ResponseEntity.internalServerError()
+                    .body(e.getMessage());
+
         } catch (RuntimeException e) {
+
             return ResponseEntity.notFound().build();
         }
     }
