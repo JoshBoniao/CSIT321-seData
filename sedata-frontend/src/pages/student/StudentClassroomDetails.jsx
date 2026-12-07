@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -6,6 +5,7 @@ import StudentLayout from "../../components/student/StudentLayout";
 import { getClassrooms } from "../../services/classroomService";
 import { getEnrollments } from "../../services/enrollmentService";
 import { getAssignments } from "../../api/assignments";
+import useCurrentTime from "../../hooks/useCurrentTime";
 
 function formatDate(value) {
   if (!value) return "No deadline";
@@ -25,11 +25,9 @@ function formatDate(value) {
   });
 }
 
-
-function AssignmentCard({ assignment }) {
+function AssignmentCard({ assignment, currentTime }) {
   const overdue =
-    assignment.dueDate &&
-    new Date(assignment.dueDate).getTime() < Date.now();
+    assignment.dueDate && new Date(assignment.dueDate).getTime() < currentTime;
 
   return (
     <Link
@@ -58,14 +56,11 @@ function AssignmentCard({ assignment }) {
         </div>
 
         <p className="mt-3 line-clamp-3 whitespace-pre-wrap break-words text-sm text-[#546b7d]">
-          {assignment.instructions ||
-            "No instructions provided."}
+          {assignment.instructions || "No instructions provided."}
         </p>
 
         <div className="mt-4 border-t border-[#dce5ea] pt-3">
-          <p className="text-xs font-semibold text-[#183044]">
-            Due date
-          </p>
+          <p className="text-xs font-semibold text-[#183044]">Due date</p>
 
           <p className="mt-1 text-sm text-[#546b7d]">
             {formatDate(assignment.dueDate)}
@@ -77,10 +72,7 @@ function AssignmentCard({ assignment }) {
             View assignment
           </span>
 
-          <span
-            aria-hidden="true"
-            className="text-lg text-[#105f5b]"
-          >
+          <span aria-hidden="true" className="text-lg text-[#105f5b]">
             &rarr;
           </span>
         </div>
@@ -89,13 +81,10 @@ function AssignmentCard({ assignment }) {
   );
 }
 
-
 export default function StudentClassroomDetails() {
   const { id } = useParams();
 
-  const user = JSON.parse(
-    localStorage.getItem("user") || "{}"
-  );
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   const studentId = Number(user.user_id);
   const classroomId = Number(id);
@@ -104,6 +93,7 @@ export default function StudentClassroomDetails() {
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const currentTime = useCurrentTime();
 
   useEffect(() => {
     let active = true;
@@ -115,40 +105,31 @@ export default function StudentClassroomDetails() {
       setAssignments([]);
 
       try {
-        if (
-          !Number.isInteger(studentId) ||
-          studentId <= 0
-        ) {
+        if (!Number.isInteger(studentId) || studentId <= 0) {
           throw new Error("Please sign in again.");
         }
 
-        if (
-          !Number.isInteger(classroomId) ||
-          classroomId <= 0
-        ) {
+        if (!Number.isInteger(classroomId) || classroomId <= 0) {
           throw new Error("Invalid classroom ID.");
         }
 
-        const [classroomData, enrollmentData] =
-          await Promise.all([
-            getClassrooms(),
-            getEnrollments(),
-          ]);
+        const [classroomData, enrollmentData] = await Promise.all([
+          getClassrooms(),
+          getEnrollments(),
+        ]);
 
         const isEnrolled = enrollmentData.some(
           (enrollment) =>
             Number(enrollment.student_id) === studentId &&
-            Number(enrollment.classroom_id) === classroomId
+            Number(enrollment.classroom_id) === classroomId,
         );
 
         if (!isEnrolled) {
-          throw new Error(
-            "You are not enrolled in this classroom."
-          );
+          throw new Error("You are not enrolled in this classroom.");
         }
 
         const selectedClassroom = classroomData.find(
-          (item) => Number(item.id) === classroomId
+          (item) => Number(item.id) === classroomId,
         );
 
         if (!selectedClassroom) {
@@ -158,8 +139,7 @@ export default function StudentClassroomDetails() {
         const assignmentData = await getAssignments();
 
         const classroomAssignments = assignmentData.filter(
-          (assignment) =>
-            Number(assignment.classroomId) === classroomId
+          (assignment) => Number(assignment.classroomId) === classroomId,
         );
 
         if (active) {
@@ -231,9 +211,7 @@ export default function StudentClassroomDetails() {
           {/* Classroom overview */}
           <section className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-[#dce5ea] bg-white p-5">
-              <p className="text-sm text-[#546b7d]">
-                Total assignments
-              </p>
+              <p className="text-sm text-[#546b7d]">Total assignments</p>
 
               <p className="mt-2 text-3xl font-bold text-[#105f5b]">
                 {assignments.length}
@@ -241,22 +219,16 @@ export default function StudentClassroomDetails() {
             </div>
 
             <div className="rounded-xl border border-[#dce5ea] bg-white p-5">
-              <p className="text-sm text-[#546b7d]">
-                Enrollment status
-              </p>
+              <p className="text-sm text-[#546b7d]">Enrollment status</p>
 
-              <p className="mt-2 text-xl font-bold text-[#105f5b]">
-                Enrolled
-              </p>
+              <p className="mt-2 text-xl font-bold text-[#105f5b]">Enrolled</p>
             </div>
           </section>
 
           {/* Classroom assignments */}
           <section className="rounded-xl border border-[#dce5ea] bg-white p-5 sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-[#183044]">
-                Assignments
-              </h2>
+              <h2 className="text-lg font-bold text-[#183044]">Assignments</h2>
 
               <span className="rounded-full bg-[#e1f2ed] px-3 py-1 text-xs font-semibold text-[#105f5b]">
                 {assignments.length}
@@ -270,8 +242,7 @@ export default function StudentClassroomDetails() {
                 </p>
 
                 <p className="mt-2 text-sm text-[#546b7d]">
-                  Your teacher has not posted any assignments
-                  in this classroom.
+                  Your teacher has not posted any assignments in this classroom.
                 </p>
               </div>
             ) : (
@@ -280,6 +251,7 @@ export default function StudentClassroomDetails() {
                   <AssignmentCard
                     key={assignment.id}
                     assignment={assignment}
+                    currentTime={currentTime}
                   />
                 ))}
               </div>
