@@ -1,4 +1,5 @@
 
+import { Link } from "react-router-dom";
 import StudentLayout from "../../components/student/StudentLayout";
 
 function MetricCard({ label, value }) {
@@ -16,7 +17,9 @@ function MetricCard({ label, value }) {
 }
 
 export default function StudentDashboard() {
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const user = JSON.parse(
+    localStorage.getItem("user") || "{}"
+  );
 
   const metrics = [
     {
@@ -38,7 +41,6 @@ export default function StudentDashboard() {
 
   return (
     <StudentLayout user={user}>
-
       {/* Page heading */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-[#183044] sm:text-3xl">
@@ -62,14 +64,12 @@ export default function StudentDashboard() {
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled
-          title="Coming soon"
-          className="w-full cursor-not-allowed rounded-lg bg-[#105f5b] px-5 py-3 text-sm font-semibold text-white opacity-60 sm:w-auto"
+        <Link
+          to="/student-classrooms"
+          className="w-full rounded-lg bg-[#105f5b] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#0c4946] sm:w-auto"
         >
           Browse classrooms
-        </button>
+        </Link>
       </section>
 
       {/* Dashboard metrics */}
@@ -106,7 +106,6 @@ export default function StudentDashboard() {
           </p>
         </div>
       </section>
-
     </StudentLayout>
   );
 }
