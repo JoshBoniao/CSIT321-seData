@@ -34,7 +34,7 @@ export default function App() {
         />
         
         <Route element={<TeacherLayout />}>
-          {/* teacher pages are added here, one per step */}
+          <Route index element={<TeacherDashboard />} />
         </Route>
 
         <Route
