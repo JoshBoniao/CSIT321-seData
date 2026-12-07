@@ -5,7 +5,9 @@ import {
   Navigate,
 } from "react-router-dom";
 
-import AuthPage from "./pages/AuthPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import AccountSettingsPage from "./pages/AccountSettingsPage";
 import TeacherLayout from "./components/teacher/TeacherLayout.jsx";
 import { TeacherDashboard } from "./pages/Dashboards";
 import StudentDashboard from "./pages/student/StudentDashboard";
@@ -13,22 +15,26 @@ import StudentClassrooms from "./pages/student/StudentClassrooms";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from './pages/teacher/TeacherClassroom.jsx'
 
-function HomeRedirect() {
+function getStoredUser() {
   try {
-    const user = JSON.parse(
-      localStorage.getItem("user") || "null"
-    );
-
-    if (user?.role === "teacher") {
-      return <Navigate to="/teacher-dashboard" replace />;
-    }
-
-    if (user?.role === "student") {
-      return <Navigate to="/student-dashboard" replace />;
-    }
+    return JSON.parse(localStorage.getItem("user") || "null");
   } catch {
     localStorage.removeItem("user");
+    return null;
   }
+}
+
+function HomeRedirect() {
+  const user = getStoredUser();
+
+  if (user?.role === "teacher") {
+    return <Navigate to="/teacher-dashboard" replace />; 
+  }
+
+  if (user?.role === "student") {
+    return <Navigate to="/student-dashboard" replace />;
+  }
+
 
   return <Navigate to="/login" replace />;
 }
@@ -44,7 +50,17 @@ export default function App() {
 
         <Route
           path="/login"
-          element={<AuthPage />}
+          element={<LoginPage />}
+        />
+
+        <Route
+          path="/register"
+          element={<RegisterPage />}
+        />
+
+        <Route
+          path="/account-settings"
+          element={<AccountSettingsPage />}
         />
 
         <Route
