@@ -1,2 +1,5 @@
 // Teacher sidebar links. Each feature branch adds its own entry here.
-export const teacherNavLinks = [{ to: '/', label: 'Dashboard' }]
+export const teacherNavLinks = [
+    { to: '/', label: 'Dashboard' },
+    { to: '/classrooms', label: 'Classrooms' },
+]
