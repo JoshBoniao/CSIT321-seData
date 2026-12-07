@@ -1,9 +1,5 @@
-import { useContext, useEffect, useRef, useState } from 'react'
-import { UserContext } from './context/UserContext.js'
+import {  useEffect, useRef, useState } from 'react'
 
-export function useCurrentUser() {
-  return useContext(UserContext)
-}
 
 // Loads data once on mount. `reload` fetches again after a change.
 export function useFetch(loader, deps = []) {

@@ -12,6 +12,7 @@ import { TeacherDashboard } from "./pages/Dashboards";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentClassrooms from "./pages/student/StudentClassrooms";
 import ProtectedRoute from "./components/ProtectedRoute";
+import TeacherClassroom from './pages/TeacherClassroom.jsx'
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
         
         <Route element={<TeacherLayout />}>
           <Route index element={<TeacherDashboard />} />
+          <Route path="classrooms" element={<TeacherClassroom />} />
         </Route>
 
         <Route
