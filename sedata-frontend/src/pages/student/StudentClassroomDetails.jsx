@@ -25,49 +25,70 @@ function formatDate(value) {
   });
 }
 
+
 function AssignmentCard({ assignment }) {
   const overdue =
     assignment.dueDate &&
     new Date(assignment.dueDate).getTime() < Date.now();
 
   return (
-    <article className="rounded-lg border border-[#dce5ea] bg-[#f8fafc] p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="break-words font-semibold text-[#105f5b]">
-          {assignment.title}
-        </h3>
+    <Link
+      to={`/student-assignments/${assignment.id}`}
+      className="block rounded-lg focus-visible:outline-2 focus-visible:outline-[#105f5b]"
+    >
+      <article className="h-full rounded-lg border border-[#dce5ea] bg-[#f8fafc] p-4 transition-colors hover:border-[#105f5b] hover:bg-[#e1f2ed] sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h3 className="break-words font-semibold text-[#105f5b]">
+            {assignment.title}
+          </h3>
 
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-            overdue
-              ? "bg-red-100 text-red-700"
-              : "bg-[#e1f2ed] text-[#105f5b]"
-          }`}
-        >
-          {overdue
-            ? "Past deadline"
-            : assignment.dueDate
-              ? "Upcoming"
-              : "No deadline"}
-        </span>
-      </div>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              overdue
+                ? "bg-red-100 text-red-700"
+                : "bg-[#e1f2ed] text-[#105f5b]"
+            }`}
+          >
+            {overdue
+              ? "Past deadline"
+              : assignment.dueDate
+                ? "Upcoming"
+                : "No deadline"}
+          </span>
+        </div>
 
-      <p className="mt-3 whitespace-pre-wrap break-words text-sm text-[#546b7d]">
-        {assignment.instructions || "No instructions provided."}
-      </p>
-
-      <div className="mt-4 border-t border-[#dce5ea] pt-3">
-        <p className="text-xs font-semibold text-[#183044]">
-          Due date
+        <p className="mt-3 line-clamp-3 whitespace-pre-wrap break-words text-sm text-[#546b7d]">
+          {assignment.instructions ||
+            "No instructions provided."}
         </p>
 
-        <p className="mt-1 text-sm text-[#546b7d]">
-          {formatDate(assignment.dueDate)}
-        </p>
-      </div>
-    </article>
+        <div className="mt-4 border-t border-[#dce5ea] pt-3">
+          <p className="text-xs font-semibold text-[#183044]">
+            Due date
+          </p>
+
+          <p className="mt-1 text-sm text-[#546b7d]">
+            {formatDate(assignment.dueDate)}
+          </p>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between border-t border-[#dce5ea] pt-3">
+          <span className="text-sm font-semibold text-[#105f5b]">
+            View assignment
+          </span>
+
+          <span
+            aria-hidden="true"
+            className="text-lg text-[#105f5b]"
+          >
+            &rarr;
+          </span>
+        </div>
+      </article>
+    </Link>
   );
 }
+
 
 export default function StudentClassroomDetails() {
   const { id } = useParams();

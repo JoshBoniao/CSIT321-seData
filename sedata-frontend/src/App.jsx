@@ -13,6 +13,7 @@ import { TeacherDashboard } from "./pages/Dashboards";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentClassrooms from "./pages/student/StudentClassrooms";
 import StudentClassroomDetails from "./pages/student/StudentClassroomDetails";
+import StudentAssignmentDetails from "./pages/student/StudentAssignmentDetails";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from './pages/teacher/TeacherClassroom.jsx'
 import AssignmentForm from './pages/teacher/AssignmentForm.jsx'
@@ -97,6 +98,15 @@ export default function App() {
               <StudentClassroomDetails />
             </ProtectedRoute>
          }
+        />
+
+        <Route
+          path="/student-assignments/:id"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentAssignmentDetails />
+            </ProtectedRoute>
+          }
         />
 
         <Route
