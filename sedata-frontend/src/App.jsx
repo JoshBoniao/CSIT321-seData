@@ -11,7 +11,7 @@ import { TeacherDashboard } from "./pages/Dashboards";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentClassrooms from "./pages/student/StudentClassrooms";
 import ProtectedRoute from "./components/ProtectedRoute";
-import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
+import TeacherClassroom from './pages/teacher/TeacherClassroom.jsx'
 
 function HomeRedirect() {
   try {
@@ -57,7 +57,6 @@ export default function App() {
         />
 
         <Route element={<TeacherLayout />}>
-          
           <Route path="classrooms" element={<TeacherClassroom />} />
           {/* Teacher pages are added here */}
         </Route>
