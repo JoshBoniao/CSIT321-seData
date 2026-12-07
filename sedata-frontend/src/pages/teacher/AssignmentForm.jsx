@@ -1,24 +1,20 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import {
-  createAssignment,
-  getAssignments,
-  updateAssignment,
-} from '../api/assignments.js'
-import { logAction } from '../api/auditLogs.js'
-import { getClassrooms } from '../api/classrooms.js'
-import { getRubrics, updateRubric } from '../api/rubrics.js'
-import PageHeader from '../components/PageHeader.jsx'
-import Status from '../components/Status.jsx'
+import { createAssignment, getAssignments, updateAssignment } from "../../api/assignments.js";
+import { logAction } from "../../api/auditLog.js";
+import { getClassrooms } from "../../api/classroom.js";
+import { getRubrics, updateRubric } from "../../api/rubrics.js";
+import PageHeader from "../../components/PageHeader.jsx";
+import Status from '../../components/Status.jsx'
 import {
   inputClass,
   labelClass,
   linkButton,
   primaryButton,
   textareaClass,
-} from '../components/ui.js'
-import { fromInputValue, toInputValue } from '../format.js'
-import { useCurrentUser, useFetch } from '../hooks.js'
+} from '../../components/ui.js'
+import { fromInputValue, toInputValue } from '../../format.js'
+import { useCurrentUser, useFetch } from '../../hooks.js'
 
 function loadForm() {
   return Promise.all([getAssignments(), getClassrooms(), getRubrics()]).then(
