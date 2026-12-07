@@ -1,4 +1,3 @@
-
 import { NavLink, useNavigate } from "react-router-dom";
 
 const menuItems = [
@@ -21,6 +20,12 @@ const menuItems = [
     available: false,
   },
   {
+    label: "My Submissions",
+    path: "/student-submissions",
+    icon: "▣",
+    available: true,
+  },
+  {
     label: "Data privacy",
     path: "/student-privacy",
     icon: "◇",
@@ -38,7 +43,6 @@ export default function StudentSidebar() {
 
   return (
     <aside className="flex w-full flex-col bg-[#102a3b] p-4 text-white md:min-h-screen md:w-64 md:shrink-0">
-
       {/* SeData branding */}
       <div className="mb-8 flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#a9ead0] text-xl font-bold text-[#102a3b]">
@@ -47,9 +51,7 @@ export default function StudentSidebar() {
 
         <div>
           <h1 className="text-xl font-bold">SeData</h1>
-          <p className="text-xs text-slate-300">
-            Assessment workspace
-          </p>
+          <p className="text-xs text-slate-300">Assessment workspace</p>
         </div>
       </div>
 
@@ -86,7 +88,7 @@ export default function StudentSidebar() {
               <span aria-hidden="true">{item.icon}</span>
               {item.label}
             </button>
-          )
+          ),
         )}
       </nav>
 
@@ -101,7 +103,6 @@ export default function StudentSidebar() {
           Sign out
         </button>
       </div>
-
     </aside>
   );
 }
