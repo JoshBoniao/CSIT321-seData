@@ -21,6 +21,7 @@ import ChallengeManagement from "./pages/teacher/ChallengeManagement.jsx";
 import ClassroomDetails from "./pages/teacher/ClassroomDetails.jsx"
 import AssignmentSubmissions from './pages/teacher/AssignmentSubmissions.jsx'
 import GradeRecords from './pages/teacher/GradeRecords.jsx'
+import GradingPage from './pages/teacher/GradingPage.jsx'
 
 function getStoredUser() {
   try {
@@ -83,6 +84,7 @@ export default function App() {
           <Route path="classrooms/:id" element={<ClassroomDetails />} />
           <Route path="assignments/:id/edit" element={<AssignmentForm />} />
           <Route path="rubrics" element={<RubricManagement />} />
+          <Route path="grading/:submissionId" element={<GradingPage />} />
           <Route path="grading" element={<GradingFinalization />} />
           <Route path="grades" element={<GradeRecords />} />
           <Route path="challenges" element={<ChallengeManagement />} />
