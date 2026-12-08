@@ -20,15 +20,24 @@ public class SubmissionService {
     @Autowired
     private AttachmentStorageService attachmentStorageService;
 
-    // Preserve existing text-only submission support
-    public Submission submit(Submission submission) {
-        return submit(submission, null);
-    }
-
-    // Create a submission with an optional attachment
+    // Create a text-only submission with consent
     public Submission submit(
             Submission submission,
-            MultipartFile attachment) {
+            boolean consentGiven) {
+
+        return submit(submission, null, consentGiven);
+    }
+
+    // Create a submission with consent and an optional attachment
+    public Submission submit(
+            Submission submission,
+            MultipartFile attachment,
+            boolean consentGiven) {
+
+        if (!consentGiven) {
+            throw new IllegalArgumentException(
+                    "Consent is required before submitting your work.");
+        }
 
         if (submission.getAssignment_id() == null ||
                 submission.getStudent_id() == null) {
@@ -48,8 +57,14 @@ public class SubmissionService {
                     "Provide a written response or attach a file.");
         }
 
+        LocalDateTime currentTime = LocalDateTime.now();
+
         submission.setId(null);
-        submission.setSubmitted_at(LocalDateTime.now());
+        submission.setSubmitted_at(currentTime);
+        submission.setConsent_at(currentTime);
+
+        // Retention begins after grade finalization
+        submission.setDelete_after(null);
 
         submission.setContent(
                 hasContent

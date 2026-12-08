@@ -23,6 +23,9 @@ public class Submission {
 
     private LocalDateTime submitted_at;
 
+    @Column(name = "consent_at")
+    private LocalDateTime consent_at;
+
     private LocalDateTime delete_after;
 
     @Column(length = 255)
@@ -78,6 +81,14 @@ public class Submission {
 
     public void setSubmitted_at(LocalDateTime submitted_at) {
         this.submitted_at = submitted_at;
+    }
+
+    public LocalDateTime getConsent_at() {
+        return consent_at;
+    }
+
+    public void setConsent_at(LocalDateTime consent_at) {
+        this.consent_at = consent_at;
     }
 
     public LocalDateTime getDelete_after() {
