@@ -49,7 +49,7 @@ export default function LoginPage() {
       localStorage.setItem("user", JSON.stringify(data));
 
       if (data.role === "teacher") {
-        navigate("/teacher-dashboard");
+        navigate("/TeacherDashboard");
       } else {
         navigate("/student-dashboard");
       }
