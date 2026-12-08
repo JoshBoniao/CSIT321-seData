@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.3
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 06, 2026 at 08:01 AM
--- Server version: 10.11.16-MariaDB
--- PHP Version: 8.5.12
+-- Generation Time: Dec 08, 2026 at 01:58 PM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -42,12 +42,13 @@ CREATE TABLE `ai_evaluation` (
 --
 
 CREATE TABLE `assignment` (
-  `id` int(11) NOT NULL,
+  `id` bigint(20) NOT NULL,
   `classroom_id` int(11) NOT NULL,
   `title` varchar(255) DEFAULT NULL,
   `instructions` text DEFAULT NULL,
-  `due_date` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `due_date` datetime DEFAULT NULL,
+  `retention_days` int(11) NOT NULL DEFAULT 30
+) ;
 
 -- --------------------------------------------------------
 
@@ -56,8 +57,8 @@ CREATE TABLE `assignment` (
 --
 
 CREATE TABLE `audit_log` (
-  `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
+  `id` bigint(20) NOT NULL,
+  `user_id` bigint(20) DEFAULT NULL,
   `action` varchar(255) DEFAULT NULL,
   `entity_type` varchar(255) DEFAULT NULL,
   `logged_at` datetime NOT NULL DEFAULT current_timestamp(),
@@ -107,12 +108,30 @@ CREATE TABLE `course` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `deletion_request`
+--
+
+CREATE TABLE `deletion_request` (
+  `id` int(11) NOT NULL,
+  `submission_id` int(11) DEFAULT NULL,
+  `student_id` int(11) NOT NULL,
+  `classroom_id` int(11) NOT NULL,
+  `assignment_title` varchar(255) NOT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'PENDING',
+  `requested_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `processed_at` datetime DEFAULT NULL,
+  `processed_by` int(11) DEFAULT NULL
+) ;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `enrollment`
 --
 
 CREATE TABLE `enrollment` (
   `id` int(11) NOT NULL,
-  `classroom_id` int(11) NOT NULL,
+  `classroom_id` bigint(20) DEFAULT NULL,
   `student_id` int(11) NOT NULL,
   `consent_given` tinyint(1) NOT NULL DEFAULT 0,
   `joined_at` datetime NOT NULL DEFAULT current_timestamp()
@@ -137,8 +156,8 @@ CREATE TABLE `role` (
 
 CREATE TABLE `rubric` (
   `id` int(11) NOT NULL,
-  `assignment_id` int(11) NOT NULL,
-  `title` varchar(200) NOT NULL
+  `assignment_id` bigint(20) DEFAULT NULL,
+  `title` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -181,7 +200,12 @@ CREATE TABLE `submission` (
   `student_id` int(11) NOT NULL,
   `content` text DEFAULT NULL,
   `submitted_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `delete_after` datetime DEFAULT NULL
+  `consent_at` datetime DEFAULT NULL,
+  `delete_after` datetime DEFAULT NULL,
+  `attachment_name` varchar(255) DEFAULT NULL,
+  `attachment_path` varchar(255) DEFAULT NULL,
+  `attachment_size` bigint(20) DEFAULT NULL,
+  `attachment_type` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -197,6 +221,15 @@ CREATE TABLE `tbluser` (
   `role` varchar(255) DEFAULT NULL,
   `username` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `tbluser`
+--
+
+INSERT INTO `tbluser` (`user_id`, `email`, `password`, `role`, `username`) VALUES
+(1, 'johnpaul.cabating@cit.edu', '$2a$10$fnyLeyDrrY1Vd/BKAhh5MelpZJLbGGwVP5DQjyB64WQq9./pNkFr6', 'student', 'John Paul A. Cabating'),
+(2, 'josh.boniao@cit.edu', '$2a$10$I./vMNV0KwVEDNQMqlD8de0dZzgrmRxk0YMeJnPfPuO6GQh0Ixo1y', 'teacher', 'Josh Boniao'),
+(3, 'mark@cit.edu', '$2a$10$52OsxTZXfVtZaBjwd3KBvOQZDDUAsFkokcPwXvi7csSKOSlKyRUaC', 'teacher', 'Mark Joseph Barino');
 
 -- --------------------------------------------------------
 
@@ -257,6 +290,17 @@ ALTER TABLE `classroom`
 --
 ALTER TABLE `course`
   ADD PRIMARY KEY (`course_id`);
+
+--
+-- Indexes for table `deletion_request`
+--
+ALTER TABLE `deletion_request`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_deletion_submission` (`submission_id`),
+  ADD KEY `idx_deletion_student` (`student_id`),
+  ADD KEY `idx_deletion_classroom` (`classroom_id`),
+  ADD KEY `idx_deletion_status` (`status`),
+  ADD KEY `fk_deletion_processor` (`processed_by`);
 
 --
 -- Indexes for table `enrollment`
@@ -329,13 +373,13 @@ ALTER TABLE `ai_evaluation`
 -- AUTO_INCREMENT for table `assignment`
 --
 ALTER TABLE `assignment`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `audit_log`
 --
 ALTER TABLE `audit_log`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `challenge`
@@ -354,6 +398,12 @@ ALTER TABLE `classroom`
 --
 ALTER TABLE `course`
   MODIFY `course_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `deletion_request`
+--
+ALTER TABLE `deletion_request`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `enrollment`
@@ -395,7 +445,7 @@ ALTER TABLE `submission`
 -- AUTO_INCREMENT for table `tbluser`
 --
 ALTER TABLE `tbluser`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `user`
@@ -420,55 +470,13 @@ ALTER TABLE `assignment`
   ADD CONSTRAINT `fk_assignment_classroom` FOREIGN KEY (`classroom_id`) REFERENCES `classroom` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `audit_log`
+-- Constraints for table `deletion_request`
 --
-ALTER TABLE `audit_log`
-  ADD CONSTRAINT `fk_audit_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Constraints for table `challenge`
---
-ALTER TABLE `challenge`
-  ADD CONSTRAINT `fk_challenge_submission` FOREIGN KEY (`submission_id`) REFERENCES `submission` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Constraints for table `classroom`
---
-ALTER TABLE `classroom`
-  ADD CONSTRAINT `fk_classroom_teacher` FOREIGN KEY (`teacher_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Constraints for table `enrollment`
---
-ALTER TABLE `enrollment`
-  ADD CONSTRAINT `fk_enroll_classroom` FOREIGN KEY (`classroom_id`) REFERENCES `classroom` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_enroll_student` FOREIGN KEY (`student_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Constraints for table `rubric`
---
-ALTER TABLE `rubric`
-  ADD CONSTRAINT `fk_rubric_assignment` FOREIGN KEY (`assignment_id`) REFERENCES `assignment` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Constraints for table `rubric_criterion`
---
-ALTER TABLE `rubric_criterion`
-  ADD CONSTRAINT `fk_criterion_rubric` FOREIGN KEY (`rubric_id`) REFERENCES `rubric` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Constraints for table `score_history`
---
-ALTER TABLE `score_history`
-  ADD CONSTRAINT `fk_score_challenge` FOREIGN KEY (`challenge_id`) REFERENCES `challenge` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_score_submission` FOREIGN KEY (`submission_id`) REFERENCES `submission` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
--- Constraints for table `submission`
---
-ALTER TABLE `submission`
-  ADD CONSTRAINT `fk_submission_assignment` FOREIGN KEY (`assignment_id`) REFERENCES `assignment` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_submission_student` FOREIGN KEY (`student_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `deletion_request`
+  ADD CONSTRAINT `fk_deletion_classroom` FOREIGN KEY (`classroom_id`) REFERENCES `classroom` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_deletion_processor` FOREIGN KEY (`processed_by`) REFERENCES `user` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_deletion_student` FOREIGN KEY (`student_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_deletion_submission` FOREIGN KEY (`submission_id`) REFERENCES `submission` (`id`) ON DELETE SET NULL;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
