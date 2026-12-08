@@ -14,15 +14,16 @@ import StudentMySubmissions from "./pages/student/StudentMySubmissions";
 import StudentEvaluationDetails from "./pages/student/StudentEvaluationDetails";
 import StudentMyGrades from "./pages/student/StudentMyGrades";
 import StudentMyChallenges from "./pages/student/StudentMyChallenges";
+import StudentMyAssignments from "./pages/student/StudentMyAssignments";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
 import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
 import RubricManagement from "./pages/teacher/RubricManagement.jsx";
 import ChallengeManagement from "./pages/teacher/ChallengeManagement.jsx";
-import ClassroomDetails from "./pages/teacher/ClassroomDetails.jsx"
-import AssignmentSubmissions from './pages/teacher/AssignmentSubmissions.jsx'
-import GradeRecords from './pages/teacher/GradeRecords.jsx'
-import GradingPage from './pages/teacher/GradingPage.jsx'
+import ClassroomDetails from "./pages/teacher/ClassroomDetails.jsx";
+import AssignmentSubmissions from "./pages/teacher/AssignmentSubmissions.jsx";
+import GradeRecords from "./pages/teacher/GradeRecords.jsx";
+import GradingPage from "./pages/teacher/GradingPage.jsx";
 
 function getStoredUser() {
   try {
@@ -74,8 +75,11 @@ export default function App() {
               <TeacherLayout />
             </ProtectedRoute>
           }
-        > 
-          <Route path="assignments/:id/submissions" element={<AssignmentSubmissions />} />
+        >
+          <Route
+            path="assignments/:id/submissions"
+            element={<AssignmentSubmissions />}
+          />
           <Route path="TeacherDashboard" element={<TeacherDashboard />} />
           <Route path="classrooms" element={<TeacherClassroom />} />
           <Route
@@ -114,6 +118,15 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="student">
               <StudentAssignmentDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student-assignments"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentMyAssignments />
             </ProtectedRoute>
           }
         />
