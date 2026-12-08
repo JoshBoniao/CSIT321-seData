@@ -11,6 +11,7 @@ import Status from '../../components/Status.jsx'
 import { linkButton, primaryButton } from '../../components/ui.js'
 import { formatDate } from '../../format.js'
 import { useCurrentUser, useFetch } from '../../hooks.js'
+import ClassCode from '../../components/teacher/ClassCode.jsx'
 
 function loadDetails() {
   return Promise.all([
@@ -75,9 +76,13 @@ function ClassroomDetails() {
           Back to classrooms
         </Link>
       </PageHeader>
-      <p className="mb-8 text-base text-[#183044]">
-        Class code: <span className="font-normal">{classroom.classCode}</span>
-      </p>
+      <section className="mb-8 rounded-xl border border-[#c6e2d8] bg-[#e1f2ed] p-5 sm:p-6">
+        <p className="mb-3 text-sm text-[#546b7d]">
+          Give this class code to your students. They enter it on their Classrooms
+          page to join.
+        </p>
+        <ClassCode code={classroom.classCode} />
+      </section>
 
       {actionError && <p className="mb-4 text-sm text-red-600">{actionError}</p>}
 
