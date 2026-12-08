@@ -17,7 +17,7 @@ const menuItems = [
     label: "Assignments",
     path: "/student-assignments",
     icon: "≡",
-    available: false,
+    available: true,
   },
   {
     label: "My Submissions",
