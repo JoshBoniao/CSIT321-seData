@@ -7,5 +7,16 @@ export const getEvaluations = () =>
 export const getEvaluationById = (id) =>
   get('/api/evaluations/get/' + id)
 
-export const getEvaluationBySubmissionId = (submissionId) =>
-  get('/api/evaluations/submission/' + submissionId)
+export async function getEvaluationBySubmissionId(submissionId) {
+  try {
+    return await get(
+      '/api/evaluations/submission/' + submissionId
+    )
+  } catch (error) {
+    if (error.status === 404) {
+      return null
+    }
+
+    throw error
+  }
+}
