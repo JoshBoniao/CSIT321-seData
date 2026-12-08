@@ -17,6 +17,9 @@ public class Classroom {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "teacher_id", nullable = false)
+    private Integer teacherId;
+
     private String name;
 
     @Column(name = "class_code", unique = true)
@@ -29,8 +32,9 @@ public class Classroom {
     public Classroom () {
     }
 
-    public Classroom(Long id, String name, String classCode, Instant createdAt) {
+    public Classroom(Long id, Integer teacherId, String name, String classCode, Instant createdAt) {
         this.id = id;
+        this.teacherId = teacherId;
         this.name = name;
         this.classCode = classCode;
         this.createdAt = createdAt;
@@ -53,6 +57,14 @@ public class Classroom {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+     public Integer getTeacherId() {
+        return teacherId;
+    }
+
+    public void setTeacherId(Integer teacherId) {
+        this.teacherId = teacherId;
     }
 
     public String getName() {

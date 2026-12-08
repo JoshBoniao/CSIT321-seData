@@ -13,14 +13,18 @@ public class ClassroomService {
     public ClassroomService() {
     }
 
+    private String generateUniqueClassCode() {
+        String code;
+        do {
+            code = Classroom.generateClassCode();
+        } while (crepo.existsByClassCode(code));
+        return code;
+    }
+
     // C - Create
     public Classroom postClassroom(Classroom classroom) {
         if (classroom.getClassCode() == null || classroom.getClassCode().isBlank()) {
-            String code;
-            do {
-                code = Classroom.generateClassCode();
-            } while (crepo.existsByClassCode(code));
-            classroom.setClassCode(code);
+            classroom.setClassCode(generateUniqueClassCode());
         }
         return crepo.save(classroom);
     }
@@ -40,9 +44,19 @@ public class ClassroomService {
         Classroom classroom = crepo.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Classroom " + id + " does not exist!"));
         classroom.setName(newClassroomDetails.getName());
+        if (newClassroomDetails.getTeacherId() != null) {
+            classroom.setTeacherId(newClassroomDetails.getTeacherId());
+        }
         if (newClassroomDetails.getClassCode() != null && !newClassroomDetails.getClassCode().isBlank()) {
             classroom.setClassCode(newClassroomDetails.getClassCode());
         }
+        return crepo.save(classroom);
+    }
+
+    public Classroom regenerateClassCode(Long id) {
+        Classroom classroom = crepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Classroom " + id + " does not exist!"));
+        classroom.setClassCode(generateUniqueClassCode());
         return crepo.save(classroom);
     }
 
