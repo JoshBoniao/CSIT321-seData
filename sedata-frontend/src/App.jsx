@@ -12,6 +12,7 @@ import StudentAssignmentDetails from "./pages/student/StudentAssignmentDetails";
 import GradingFinalization from "./pages/teacher/GradingFinalization.jsx";
 import StudentMySubmissions from "./pages/student/StudentMySubmissions";
 import StudentEvaluationDetails from "./pages/student/StudentEvaluationDetails";
+import StudentMyGrades from "./pages/student/StudentMyGrades";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
 import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
@@ -78,7 +79,7 @@ export default function App() {
           <Route path="rubrics" element={<RubricManagement />} />
           <Route path="grading" element={<GradingFinalization />} />
           <Route path="challenges" element={<ChallengeManagement />} />
-          </Route>
+        </Route>
 
         <Route
           path="/student-classrooms"
