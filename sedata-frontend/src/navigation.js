@@ -1,7 +1,7 @@
 // Teacher sidebar links. Each feature branch adds its own entry here.
 export const teacherNavLinks = [
-    { to: '/', label: 'Dashboard' },
-    { to: '/classrooms', label: 'Classrooms' },
-    { to: '/rubrics', label: 'Rubrics' },
-    { to: '/grading', label: 'Grading' },
+{ to: '/TeacherDashboard', label: 'Overview', icon: '◫' },
+  { to: '/classrooms', label: 'Classrooms', icon: '▤' },
+  { to: '/rubrics', label: 'Rubrics', icon: '≡' },
+  { to: '/grading', label: 'Grading', icon: '▣' },
 ]

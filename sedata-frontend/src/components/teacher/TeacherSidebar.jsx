@@ -1,35 +1,60 @@
-import { NavLink } from 'react-router-dom'
-import { useCurrentUser } from '../../hooks.js'
+import { NavLink, useNavigate } from 'react-router-dom'
 
 function TeacherSidebar({ links }) {
-  const { currentUser } = useCurrentUser()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    localStorage.removeItem('user')
+    navigate('/login', { replace: true })
+  }
 
   return (
-    <aside className="sticky top-0 flex h-screen flex-col gap-5 overflow-y-auto bg-white px-8 py-9 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
-      <h1 className="text-[56px] leading-none font-extralight text-[#b83f45]">
-        sedata
-      </h1>
-      <nav className="grid gap-2">
+    <aside className="flex w-full flex-col bg-[#102a3b] p-4 text-white md:min-h-screen md:w-64 md:shrink-0">
+      {/* SeData branding */}
+      <div className="mb-8 flex items-center gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#a9ead0] text-xl font-bold text-[#102a3b]">
+          S
+        </div>
+        <div>
+          <h1 className="text-xl font-bold">SeData</h1>
+          <p className="text-xs text-slate-300">Assessment workspace</p>
+        </div>
+      </div>
+
+      {/* Teacher navigation */}
+      <nav
+        aria-label="Teacher workspace"
+        className="grid grid-cols-2 gap-2 md:flex md:flex-col"
+      >
         {links.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}
-            end={link.to === '/'}
             className={({ isActive }) =>
-              isActive
-                ? 'text-lg font-normal text-[#b83f45]'
-                : 'text-lg text-[#4d4d4d] hover:text-[#b83f45]'
+              `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition ${
+                isActive
+                  ? 'bg-[#23465a] text-[#a9ead0]'
+                  : 'text-slate-200 hover:bg-[#23465a]'
+              }`
             }
           >
+            <span aria-hidden="true">{link.icon}</span>
             {link.label}
           </NavLink>
         ))}
       </nav>
-      <p className="mt-auto text-[13px] text-[#949494]">
-        {currentUser
-          ? 'Signed in as ' + currentUser.username
-          : 'Not signed in'}
-      </p>
+
+      {/* Sign out */}
+      <div className="mt-6 md:mt-auto">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-slate-600 px-4 py-3 text-sm transition hover:bg-[#23465a]"
+        >
+          <span aria-hidden="true">↪</span>
+          Sign out
+        </button>
+      </div>
     </aside>
   )
 }
