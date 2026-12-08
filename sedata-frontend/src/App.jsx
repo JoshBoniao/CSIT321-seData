@@ -4,7 +4,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import AccountSettingsPage from "./pages/AccountSettingsPage";
 import TeacherLayout from "./components/teacher/TeacherLayout.jsx";
-import { TeacherDashboard } from "./pages/Dashboards";
+import TeacherDashboard from "./pages/teacher/TeacherDashboard.jsx";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentClassrooms from "./pages/student/StudentClassrooms";
 import StudentClassroomDetails from "./pages/student/StudentClassroomDetails";
@@ -16,6 +16,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
 import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
 import RubricManagement from "./pages/teacher/RubricManagement.jsx";
+import ChallengeManagement from "./pages/teacher/ChallengeManagement.jsx";
 function getStoredUser() {
   try {
     return JSON.parse(localStorage.getItem("user") || "null");
@@ -29,7 +30,7 @@ function HomeRedirect() {
   const user = getStoredUser();
 
   if (user?.role === "teacher") {
-    return <Navigate to="/teacher-dashboard" replace />;
+    return <Navigate to="/TeacherDashboard" replace />;
   }
 
   if (user?.role === "student") {
@@ -60,17 +61,21 @@ export default function App() {
           }
         />
 
-        <Route element={<TeacherLayout />}>
+        <Route
+          element={
+            <ProtectedRoute allowedRole="teacher">
+              <TeacherLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="TeacherDashboard" element={<TeacherDashboard />} />
           <Route path="classrooms" element={<TeacherClassroom />} />
-          <Route
-            path="classrooms/:classroomId/assignments/new"
-            element={<AssignmentForm />}
-          />
+          <Route path="classrooms/:classroomId/assignments/new" element={<AssignmentForm />}/>
           <Route path="assignments/:id/edit" element={<AssignmentForm />} />
           <Route path="rubrics" element={<RubricManagement />} />
           <Route path="grading" element={<GradingFinalization />} />
-          {/* Teacher pages are added here */}
-        </Route>
+          <Route path="challenges" element={<ChallengeManagement />} />
+          </Route>
 
         <Route
           path="/student-classrooms"

@@ -1,4 +1,4 @@
-import { get } from './client.js'
+import { get, post } from './client.js'
 
 export const getScoreHistory = () =>
   get('/api/score-history/get')
@@ -11,6 +11,9 @@ export const getScoreHistoryBySubmissionId = (submissionId) =>
 
 export const getLatestScore = (submissionId) =>
   get('/api/score-history/latest/' + submissionId)
+
+export const finalizeScore = (score) =>
+  post('/api/score-history/post', score)
 
 export function latestScoreFor(history, submissionId) {
   if (!Array.isArray(history)) {
