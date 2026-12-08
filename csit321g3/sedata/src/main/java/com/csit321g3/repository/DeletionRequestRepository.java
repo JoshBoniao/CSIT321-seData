@@ -5,8 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.Lock;
 
 import java.util.List;
 import java.util.Optional;
@@ -56,11 +54,11 @@ public interface DeletionRequestRepository
             @Param("status") String status);
 
     // Lock a deletion request while it is being processed
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-            SELECT d FROM DeletionRequest d
-            WHERE d.id = :requestId
-            """)
+    @Query(value = """
+            SELECT * FROM deletion_request
+            WHERE id = :requestId
+            FOR UPDATE
+            """, nativeQuery = true)
     Optional<DeletionRequest> findByIdForUpdate(
             @Param("requestId") Integer requestId);
 

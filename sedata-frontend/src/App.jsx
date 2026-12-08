@@ -24,6 +24,7 @@ import ClassroomDetails from "./pages/teacher/ClassroomDetails.jsx";
 import AssignmentSubmissions from "./pages/teacher/AssignmentSubmissions.jsx";
 import GradeRecords from "./pages/teacher/GradeRecords.jsx";
 import GradingPage from "./pages/teacher/GradingPage.jsx";
+import DeletionRequestManagement from "./pages/teacher/DeletionRequestManagement.jsx";
 
 function getStoredUser() {
   try {
@@ -92,6 +93,10 @@ export default function App() {
           <Route path="grading" element={<GradingFinalization />} />
           <Route path="grades" element={<GradeRecords />} />
           <Route path="challenges" element={<ChallengeManagement />} />
+          <Route
+            path="deletion-requests"
+            element={<DeletionRequestManagement />}
+          />
         </Route>
 
         <Route
@@ -165,6 +170,8 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+        
 
         <Route
           path="/student-privacy"
