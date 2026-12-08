@@ -12,7 +12,6 @@ import StudentAssignmentDetails from "./pages/student/StudentAssignmentDetails";
 import GradingFinalization from './pages/teacher/GradingFinalization.jsx'
 import StudentMySubmissions from "./pages/student/StudentMySubmissions";
 import ProtectedRoute from "./components/ProtectedRoute";
-import GradingFinalization from './pages/GradingFinalization.jsx'
 import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
 import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
 import RubricManagement from "./pages/teacher/RubricManagement.jsx";
