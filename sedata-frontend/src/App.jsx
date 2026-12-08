@@ -12,6 +12,7 @@ import StudentAssignmentDetails from "./pages/student/StudentAssignmentDetails";
 import GradingFinalization from "./pages/teacher/GradingFinalization.jsx";
 import StudentMySubmissions from "./pages/student/StudentMySubmissions";
 import StudentEvaluationDetails from "./pages/student/StudentEvaluationDetails";
+import StudentMyGrades from "./pages/student/StudentMyGrades";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
 import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
@@ -70,12 +71,15 @@ export default function App() {
         >
           <Route path="TeacherDashboard" element={<TeacherDashboard />} />
           <Route path="classrooms" element={<TeacherClassroom />} />
-          <Route path="classrooms/:classroomId/assignments/new" element={<AssignmentForm />}/>
+          <Route
+            path="classrooms/:classroomId/assignments/new"
+            element={<AssignmentForm />}
+          />
           <Route path="assignments/:id/edit" element={<AssignmentForm />} />
           <Route path="rubrics" element={<RubricManagement />} />
           <Route path="grading" element={<GradingFinalization />} />
           <Route path="challenges" element={<ChallengeManagement />} />
-          </Route>
+        </Route>
 
         <Route
           path="/student-classrooms"
@@ -118,6 +122,15 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="student">
               <StudentEvaluationDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student-grades"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentMyGrades />
             </ProtectedRoute>
           }
         />

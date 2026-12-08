@@ -26,6 +26,12 @@ const menuItems = [
     available: true,
   },
   {
+    label: "My Grades",
+    path: "/student-grades",
+    icon: "★",
+    available: true,
+  },
+  {
     label: "Data privacy",
     path: "/student-privacy",
     icon: "◇",

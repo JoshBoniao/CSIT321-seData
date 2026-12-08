@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useLocation } from "react-router-dom";
 import StudentLayout from "../../components/student/StudentLayout";
 import { getSubmissionById } from "../../api/submissions";
 import { getAssignments } from "../../api/assignments";
@@ -345,6 +345,10 @@ function SubmissionSection({ submission }) {
 // Main Page Component
 export default function StudentEvaluationDetails() {
   const { id } = useParams();
+  const location = useLocation();
+  const fromGrades = location.state?.from === "grades";
+  const backPath = fromGrades ? "/student-grades" : "/student-submissions";
+  const backLabel = fromGrades ? "My Grades" : "My Submissions";
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
@@ -481,11 +485,11 @@ export default function StudentEvaluationDetails() {
     <StudentLayout>
       <div className="space-y-6">
         <Link
-          to="/student-submissions"
+          to={backPath}
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
         >
           <span aria-hidden="true">←</span>
-          Back to My Submissions
+          Back to {backLabel}
         </Link>
 
         <section className="rounded-2xl border border-[#cce7dd] bg-[#e5f5ef] p-5 sm:p-8">
@@ -521,10 +525,10 @@ export default function StudentEvaluationDetails() {
             <p className="mt-2 text-sm text-red-600">{error}</p>
 
             <Link
-              to="/student-submissions"
+              to={backPath}
               className="mt-4 inline-block text-sm font-medium text-red-700 underline"
             >
-              Return to My Submissions
+              Return to {backLabel}
             </Link>
           </section>
         ) : submission ? (
