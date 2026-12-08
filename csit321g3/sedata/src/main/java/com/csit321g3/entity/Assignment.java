@@ -1,4 +1,5 @@
 package com.csit321g3.entity;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -6,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+
 @Entity
 @Table(name = "assignment")
 public class Assignment {
@@ -23,6 +25,9 @@ public class Assignment {
 
     @Column(name = "due_date")
     private Instant dueDate;
+
+    @Column(name = "retention_days", nullable = false)
+    private Integer retentionDays;
 
     public Assignment() {
     }
@@ -73,5 +78,13 @@ public class Assignment {
 
     public void setDueDate(Instant dueDate) {
         this.dueDate = dueDate;
+    }
+
+    public Integer getRetentionDays() {
+        return retentionDays;
+    }
+
+    public void setRetentionDays(Integer retentionDays) {
+        this.retentionDays = retentionDays;
     }
 }

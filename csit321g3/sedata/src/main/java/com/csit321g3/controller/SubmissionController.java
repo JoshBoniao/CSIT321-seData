@@ -17,27 +17,33 @@ public class SubmissionController {
     @Autowired
     private SubmissionService submissionService;
 
-    // Create submission
+    // Create text-only submission with consent
     @PostMapping("/post")
     public ResponseEntity<?> submit(
-            @RequestBody Submission submission) {
+            @RequestBody Submission submission,
+            @RequestParam(value = "consent_given", defaultValue = "false") boolean consentGiven) {
 
         try {
             return ResponseEntity.status(201)
-                    .body(submissionService.submit(submission));
+                    .body(submissionService.submit(
+                            submission,
+                            consentGiven));
+
         } catch (IllegalArgumentException e) {
+
             return ResponseEntity.badRequest()
                     .body(e.getMessage());
         }
     }
 
-    // Create submission with optional file attachment
+    // Create submission with consent and optional file attachment
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> uploadSubmission(
             @RequestParam("assignment_id") Integer assignmentId,
             @RequestParam("student_id") Integer studentId,
             @RequestParam(value = "content", required = false) String content,
-            @RequestParam(value = "attachment", required = false) MultipartFile attachment) {
+            @RequestParam(value = "attachment", required = false) MultipartFile attachment,
+            @RequestParam(value = "consent_given", defaultValue = "false") boolean consentGiven) {
 
         try {
             Submission submission = new Submission();
@@ -48,7 +54,8 @@ public class SubmissionController {
 
             Submission savedSubmission = submissionService.submit(
                     submission,
-                    attachment);
+                    attachment,
+                    consentGiven);
 
             return ResponseEntity.status(201)
                     .body(savedSubmission);
@@ -79,7 +86,9 @@ public class SubmissionController {
         try {
             return ResponseEntity.ok(
                     submissionService.getSubmissionById(id));
+
         } catch (RuntimeException e) {
+
             return ResponseEntity.notFound().build();
         }
     }

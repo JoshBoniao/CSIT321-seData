@@ -41,7 +41,7 @@ const menuItems = [
     label: "Data privacy",
     path: "/student-privacy",
     icon: "◇",
-    available: false,
+    available: true,
   },
 ];
 

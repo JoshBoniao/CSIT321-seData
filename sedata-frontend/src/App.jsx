@@ -15,6 +15,7 @@ import StudentEvaluationDetails from "./pages/student/StudentEvaluationDetails";
 import StudentMyGrades from "./pages/student/StudentMyGrades";
 import StudentMyChallenges from "./pages/student/StudentMyChallenges";
 import StudentMyAssignments from "./pages/student/StudentMyAssignments";
+import StudentDataPrivacy from "./pages/student/StudentDataPrivacy";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
 import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
@@ -163,6 +164,15 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="student">
               <StudentMyChallenges />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student-privacy"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentDataPrivacy />
             </ProtectedRoute>
           }
         />
