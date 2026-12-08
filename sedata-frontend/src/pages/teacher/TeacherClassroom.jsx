@@ -30,7 +30,7 @@ function TeacherClassroom() {
     if (!trimmed) return
     try {
       // classCode is left out: ClassroomService generates a unique one
-      const created = await createClassroom({ name: trimmed })
+      const created = await createClassroom({ name: trimmed, teacherId: userId })
       logAction(userId, 'CREATE_CLASSROOM ' + created.id, 'Classroom')
       setName('')
       setActionError('')
@@ -44,7 +44,7 @@ function TeacherClassroom() {
     const trimmed = editName.trim()
     if (!trimmed) return
     try {
-      await updateClassroom(classroom.id, { name: trimmed, classCode: classroom.classCode })
+      await updateClassroom(classroom.id, { name: trimmed, classCode: classroom.classCode, teacherId: userId })
       logAction(userId, 'UPDATE_CLASSROOM ' + classroom.id, 'Classroom')
       setEditingId(null)
       setActionError('')
