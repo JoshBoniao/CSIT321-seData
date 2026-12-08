@@ -109,9 +109,8 @@ export default function StudentSidebar() {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-slate-600 px-4 py-3 text-sm transition hover:bg-[#23465a]"
+          className="flex w-full cursor-pointer items-center justify-center rounded-lg border border-slate-600 px-4 py-3 text-sm transition hover:bg-[#23465a]"
         >
-          <span aria-hidden="true">↪</span>
           Sign out
         </button>
       </div>
