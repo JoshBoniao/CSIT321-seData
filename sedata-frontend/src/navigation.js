@@ -4,5 +4,6 @@ export const teacherNavLinks = [
   { to: '/classrooms', label: 'Classrooms', icon: '▤' },
   { to: '/rubrics', label: 'Rubrics', icon: '≡' },
   { to: '/grading', label: 'Grading', icon: '▣' },
+  { to: '/challenges', label: 'Challenges', icon: '⚑' },
   { to: '/grades', label: 'Grade records', icon: '◇' },
 ]

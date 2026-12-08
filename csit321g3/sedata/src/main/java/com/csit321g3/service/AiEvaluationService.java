@@ -1,14 +1,33 @@
 package com.csit321g3.service;
 
 import com.csit321g3.entity.AiEvaluation;
+import com.csit321g3.entity.Assignment;
+import com.csit321g3.entity.Rubric;
+import com.csit321g3.entity.RubricCriterion;
+import com.csit321g3.entity.Submission;
 import com.csit321g3.repository.AiEvaluationRepository;
+import com.csit321g3.repository.AssignmentRepository;
+import com.csit321g3.repository.RubricCriterionRepository;
+import com.csit321g3.repository.RubricRepository;
 import com.csit321g3.repository.SubmissionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class AiEvaluationService {
@@ -18,6 +37,160 @@ public class AiEvaluationService {
 
     @Autowired
     private SubmissionRepository submissionRepository;
+
+    @Autowired
+    private AssignmentRepository assignmentRepository;
+
+    @Autowired
+    private RubricRepository rubricRepository;
+
+    @Autowired
+    private RubricCriterionRepository rubricCriterionRepository;
+
+    @Autowired
+    private AttachmentStorageService attachmentStorageService;
+
+    @Value("${gemini.api.key:}")
+    private String geminiApiKey;
+
+    @Value("${gemini.model:gemini-2.5-flash}")
+    private String geminiModel;
+
+    private final RestClient restClient = RestClient.create();
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    // Generate an anonymized AI evaluation using Gemini and save it
+    public AiEvaluation generateWithAi(Integer submissionId) {
+        if (submissionId == null) {
+            throw new IllegalArgumentException("Submission ID is required.");
+        }
+        if (geminiApiKey == null || geminiApiKey.isBlank()) {
+            throw new IllegalStateException(
+                    "Gemini API key is not configured. Set the GEMINI_API_KEY environment variable.");
+        }
+
+        Submission submission = submissionRepository.findById(submissionId)
+                .orElseThrow(() -> new IllegalArgumentException("Submission does not exist."));
+
+        Assignment assignment = assignmentRepository
+                .findById(submission.getAssignment_id().longValue())
+                .orElseThrow(() -> new IllegalArgumentException("Associated assignment does not exist."));
+
+        Rubric rubric = rubricRepository.findByAssignmentId(assignment.getId()).orElse(null);
+        List<RubricCriterion> criteria = (rubric != null)
+                ? rubricCriterionRepository.findByRubricId(rubric.getId())
+                : List.of();
+
+        int maxPoints = criteria.stream()
+                .mapToInt(c -> c.getMax_points() != null ? c.getMax_points() : 0)
+                .sum();
+        if (maxPoints <= 0) {
+            maxPoints = 100;
+        }
+
+        String submissionText = buildAnonymizedSubmissionText(submission);
+        String prompt = buildEvaluationPrompt(assignment, rubric, criteria, maxPoints, submissionText);
+
+        String responseBody;
+        try {
+            Map<String, Object> requestBody = Map.of(
+                    "contents", List.of(Map.of(
+                            "parts", List.of(Map.of("text", prompt)))),
+                    "generationConfig", Map.of(
+                            "responseMimeType", "application/json",
+                            "temperature", 0.2));
+
+            String url = "https://generativelanguage.googleapis.com/v1beta/models/"
+                    + geminiModel + ":generateContent";
+
+            responseBody = restClient.post()
+                    .uri(url)
+                    .header("x-goog-api-key", geminiApiKey.trim())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(requestBody)
+                    .retrieve()
+                    .body(String.class);
+        } catch (RestClientResponseException ex) {
+            throw new IllegalStateException(
+                    "Gemini API error (" + ex.getStatusCode().value() + "): " + ex.getResponseBodyAsString(),
+                    ex);
+        } catch (Exception ex) {
+            throw new IllegalStateException("Failed to reach Gemini API: " + ex.getMessage(), ex);
+        }
+
+        JsonNode root = objectMapper.readTree(responseBody);
+        String rawJsonText = root.path("candidates").path(0)
+                .path("content").path("parts").path(0)
+                .path("text").asString("");
+
+        if (rawJsonText.isBlank()) {
+            throw new IllegalStateException("Gemini returned an empty evaluation response.");
+        }
+
+        JsonNode result = objectMapper.readTree(rawJsonText);
+        double rawScore = result.path("ai_score").asDouble(0.0);
+        double clampedScore = Math.max(0.0, Math.min(maxPoints, rawScore));
+        BigDecimal score = BigDecimal.valueOf(clampedScore).setScale(2, RoundingMode.HALF_UP);
+        String feedback = result.path("feedback").asString("No feedback generated.").trim();
+
+        AiEvaluation evaluation = new AiEvaluation();
+        evaluation.setSubmission_id(submissionId);
+        evaluation.setAi_score(score);
+        evaluation.setFeedback(feedback);
+        return evaluate(evaluation);
+    }
+
+    private String buildAnonymizedSubmissionText(Submission submission) {
+        StringBuilder sb = new StringBuilder();
+        if (submission.getContent() != null && !submission.getContent().isBlank()) {
+            sb.append(submission.getContent().trim());
+        }
+        if (submission.getAttachment_name() != null && !submission.getAttachment_name().isBlank()) {
+            if (sb.length() > 0) {
+                sb.append("\n\n");
+            }
+            sb.append("[Attached file: ").append(submission.getAttachment_name()).append("]");
+            if (submission.getAttachment_path() != null
+                    && submission.getAttachment_name().toLowerCase().endsWith(".txt")) {
+                try {
+                    Path file = attachmentStorageService.getFile(submission.getAttachment_path());
+                    String text = Files.readString(file, StandardCharsets.UTF_8);
+                    sb.append("\n").append(text);
+                } catch (IOException ignored) {
+                    // Skip unreadable attachment contents
+                }
+            }
+        }
+        return sb.length() > 0 ? sb.toString() : "(Empty submission)";
+    }
+
+    private String buildEvaluationPrompt(
+            Assignment assignment,
+            Rubric rubric,
+            List<RubricCriterion> criteria,
+            int maxPoints,
+            String submissionText) {
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("You are an academic grading assistant evaluating an anonymized student submission.\n");
+        sb.append("Return ONLY valid JSON with two keys: \"ai_score\" (number from 0 to ")
+                .append(maxPoints)
+                .append(") and \"feedback\" (concise constructive feedback explaining strengths, gaps, and rubric breakdown).\n\n");
+        sb.append("Assignment Title: ").append(assignment.getTitle() != null ? assignment.getTitle() : "Untitled").append("\n");
+        sb.append("Instructions: ").append(assignment.getInstructions() != null ? assignment.getInstructions() : "None").append("\n\n");
+
+        if (rubric != null && !criteria.isEmpty()) {
+            sb.append("Rubric (").append(rubric.getTitle()).append(", total ").append(maxPoints).append(" pts):\n");
+            for (RubricCriterion c : criteria) {
+                sb.append("- ").append(c.getCriterion()).append(" (max ").append(c.getMax_points()).append(" pts)\n");
+            }
+        } else {
+            sb.append("No rubric provided. Score out of ").append(maxPoints).append(" points.\n");
+        }
+
+        sb.append("\nAnonymized Student Submission:\n").append(submissionText);
+        return sb.toString();
+    }
 
     // Save or update an AI evaluation
     public AiEvaluation evaluate(AiEvaluation evaluation) {

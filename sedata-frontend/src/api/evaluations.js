@@ -1,11 +1,16 @@
 
-import { get } from './client.js'
+
+import { get, post } from './client.js'
 
 export const getEvaluations = () =>
   get('/api/evaluations/get')
 
 export const getEvaluationById = (id) =>
   get('/api/evaluations/get/' + id)
+
+export const generateAiEvaluation = (submissionId) =>
+  post('/api/evaluations/generate/' + submissionId, {})
+
 
 export async function getEvaluationBySubmissionId(submissionId) {
   try {
