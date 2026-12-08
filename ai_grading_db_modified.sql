@@ -474,8 +474,8 @@ ALTER TABLE `assignment`
 --
 ALTER TABLE `deletion_request`
   ADD CONSTRAINT `fk_deletion_classroom` FOREIGN KEY (`classroom_id`) REFERENCES `classroom` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_deletion_processor` FOREIGN KEY (`processed_by`) REFERENCES `user` (`id`) ON DELETE SET NULL,
-  ADD CONSTRAINT `fk_deletion_student` FOREIGN KEY (`student_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_deletion_processor` FOREIGN KEY (`processed_by`) REFERENCES `tbluser` (`user_id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_deletion_student` FOREIGN KEY (`student_id`) REFERENCES `tbluser` (`user_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_deletion_submission` FOREIGN KEY (`submission_id`) REFERENCES `submission` (`id`) ON DELETE SET NULL;
 COMMIT;
 
