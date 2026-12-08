@@ -29,6 +29,21 @@ public class AiEvaluationController {
         }
     }
 
+    // Generate an AI evaluation for a submission using Gemini
+    @PostMapping("/generate/{submissionId}")
+    public ResponseEntity<?> generateWithAi(
+            @PathVariable Integer submissionId) {
+
+        try {
+            return ResponseEntity.ok(
+                    aiEvaluationService.generateWithAi(submissionId));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (IllegalStateException e) {
+            return ResponseEntity.internalServerError().body(e.getMessage());
+        }
+    }
+
     // Retrieve all evaluations
     @GetMapping("/get")
     public List<AiEvaluation> getAllEvaluations() {

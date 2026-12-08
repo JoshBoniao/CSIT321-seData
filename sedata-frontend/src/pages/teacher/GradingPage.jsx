@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getAssignments } from '../../api/assignments.js'
 import { logAction } from '../../api/auditLog.js'
+import { generateAiEvaluation, getEvaluationBySubmissionId } from '../../api/evaluations.js'
 import { getCriteria } from '../../api/rubricCriteria.js'
 import { getRubrics } from '../../api/rubrics.js'
 import { finalizeScore, getScoreHistory } from '../../api/scoreHistory.js'
@@ -22,7 +23,8 @@ function loadGrading(submissionId) {
     getCriteria(),
     getUsers(),
     getScoreHistory(),
-  ]).then(([submission, assignments, rubrics, criteria, users, history]) => {
+    getEvaluationBySubmissionId(submissionId),
+  ]).then(([submission, assignments, rubrics, criteria, users, history, evaluation]) => {
     const assignment = assignments.find((a) => a.id === submission.assignment_id)
     const rubric = rubrics.find((r) => r.assignment_id === submission.assignment_id)
     return {
@@ -31,6 +33,7 @@ function loadGrading(submissionId) {
       rubric,
       criteria: rubric ? criteria.filter((c) => c.rubric_id === rubric.id) : [],
       student: users.find((u) => u.user_id === submission.student_id),
+      evaluation,
       history: history
         .filter((h) => h.submission_id === submission.id)
         .sort((a, b) => new Date(b.finalized_at) - new Date(a.finalized_at)),
@@ -57,12 +60,14 @@ function GradingPage() {
 function GradingWorkspace({ data, reload }) {
   const navigate = useNavigate()
   const { currentUser } = useCurrentUser()
-  const { submission, assignment, rubric, criteria, student, history } = data
+  const { submission, assignment, rubric, criteria, student, evaluation, history } = data
 
   // one entry per criterion id, plus "total" used when there is no rubric
   const [scores, setScores] = useState({})
   const [manualTotal, setManualTotal] = useState('')
   const [saving, setSaving] = useState(false)
+  const [evaluating, setEvaluating] = useState(false)
+  const [aiError, setAiError] = useState('')
   const [error, setError] = useState('')
 
   const hasRubric = criteria.length > 0
@@ -70,6 +75,19 @@ function GradingWorkspace({ data, reload }) {
   const total = hasRubric
     ? criteria.reduce((sum, c) => sum + (Number(scores[c.id]) || 0), 0)
     : Number(manualTotal) || 0
+async function handleAiEvaluate() {
+    setEvaluating(true)
+    setAiError('')
+    try {
+      const saved = await generateAiEvaluation(submission.id)
+      logAction(currentUser?.user_id, 'AI_EVALUATE ' + saved.id + ' for submission ' + submission.id, 'AiEvaluation')
+      reload()
+    } catch (err) {
+      setAiError(err.message)
+    } finally {
+      setEvaluating(false)
+    }
+  }
 
   async function handleFinalize(e) {
     e.preventDefault()
@@ -131,6 +149,47 @@ function GradingWorkspace({ data, reload }) {
         </Card>
 
         <div className="grid gap-5">
+         <Card>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-lg font-bold text-[#183044]">AI evaluation</h3>
+              <button
+                type="button"
+                onClick={handleAiEvaluate}
+                disabled={evaluating}
+                className={primaryButton}
+              >
+                {evaluating
+                  ? 'Evaluating...'
+                  : evaluation
+                    ? 'Re-run AI evaluation'
+                    : 'Initiate AI evaluation'}
+              </button>
+            </div>
+
+            {aiError && <p className="mt-3 text-sm text-red-600">{aiError}</p>}
+
+            {evaluation ? (
+              <div className="mt-4 space-y-2">
+                <p className="text-base font-semibold text-[#105f5b]">
+                  Suggested score: {evaluation.ai_score}
+                  {hasRubric ? ' / ' + maxTotal : ''}
+                </p>
+                <p className="text-sm whitespace-pre-wrap text-[#183044]">
+                  {evaluation.feedback}
+                </p>
+                <p className="text-xs text-[#546b7d]">
+                  Evaluated {formatDate(evaluation.evaluated_at)}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-[#546b7d]">
+                No AI evaluation yet. Click "Initiate AI evaluation" to generate a draft score and feedback.
+              </p>
+            )}
+          </Card>
+
+
+
           <Card>
             <form onSubmit={handleFinalize} className="grid gap-4">
               <h3 className="text-lg font-bold text-[#183044]">{rubric ? rubric.title : 'No rubric attached'}</h3>
