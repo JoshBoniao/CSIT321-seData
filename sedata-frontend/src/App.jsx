@@ -13,6 +13,7 @@ import GradingFinalization from "./pages/teacher/GradingFinalization.jsx";
 import StudentMySubmissions from "./pages/student/StudentMySubmissions";
 import StudentEvaluationDetails from "./pages/student/StudentEvaluationDetails";
 import StudentMyGrades from "./pages/student/StudentMyGrades";
+import StudentMyChallenges from "./pages/student/StudentMyChallenges";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
 import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
@@ -134,6 +135,15 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="student">
               <StudentMyGrades />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student-challenges"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentMyChallenges />
             </ProtectedRoute>
           }
         />
