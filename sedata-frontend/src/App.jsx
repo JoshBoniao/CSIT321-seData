@@ -18,7 +18,7 @@ import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
 import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
 import RubricManagement from "./pages/teacher/RubricManagement.jsx";
 import ChallengeManagement from "./pages/teacher/ChallengeManagement.jsx";
-import ClassroomDetails from "./pages/teacher/ClassroomDetails.jsx"
+import ClassroomDetails from "./pages/teacher/ClassroomDetails.jsx";
 
 function getStoredUser() {
   try {
@@ -73,7 +73,10 @@ export default function App() {
         >
           <Route path="TeacherDashboard" element={<TeacherDashboard />} />
           <Route path="classrooms" element={<TeacherClassroom />} />
-          <Route path="classrooms/:classroomId/assignments/new" element={<AssignmentForm />}/>
+          <Route
+            path="classrooms/:classroomId/assignments/new"
+            element={<AssignmentForm />}
+          />
           <Route path="classrooms/:id" element={<ClassroomDetails />} />
           <Route path="assignments/:id/edit" element={<AssignmentForm />} />
           <Route path="rubrics" element={<RubricManagement />} />
@@ -126,7 +129,14 @@ export default function App() {
           }
         />
 
-        
+        <Route
+          path="/student-grades"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentMyGrades />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );
