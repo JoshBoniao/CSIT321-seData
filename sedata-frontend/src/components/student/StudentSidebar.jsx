@@ -32,6 +32,12 @@ const menuItems = [
     available: true,
   },
   {
+    label: "My Challenges",
+    path: "/student-challenges",
+    icon: "⚑",
+    available: true,
+  },
+  {
     label: "Data privacy",
     path: "/student-privacy",
     icon: "◇",

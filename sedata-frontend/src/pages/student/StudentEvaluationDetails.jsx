@@ -5,6 +5,7 @@ import { getSubmissionById } from "../../api/submissions";
 import { getAssignments } from "../../api/assignments";
 import { getClassrooms } from "../../services/classroomService";
 import { getEvaluationBySubmissionId } from "../../api/evaluations";
+import StudentChallengeSection from "../../components/student/StudentChallengeSection";
 import {
   getScoreHistoryBySubmissionId,
   latestScoreFor,
@@ -345,10 +346,31 @@ function SubmissionSection({ submission }) {
 // Main Page Component
 export default function StudentEvaluationDetails() {
   const { id } = useParams();
+
   const location = useLocation();
-  const fromGrades = location.state?.from === "grades";
-  const backPath = fromGrades ? "/student-grades" : "/student-submissions";
-  const backLabel = fromGrades ? "My Grades" : "My Submissions";
+
+  const navigationSources = {
+    grades: {
+      path: "/student-grades",
+      label: "My Grades",
+    },
+
+    challenges: {
+      path: "/student-challenges",
+      label: "My Challenges",
+    },
+
+    submissions: {
+      path: "/student-submissions",
+      label: "My Submissions",
+    },
+  };
+
+  const navigationSource =
+    navigationSources[location.state?.from] || navigationSources.submissions;
+
+  const backPath = navigationSource.path;
+  const backLabel = navigationSource.label;
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
@@ -555,6 +577,13 @@ export default function StudentEvaluationDetails() {
                 />
 
                 <EvaluationFeedback evaluation={evaluation} />
+
+                <StudentChallengeSection
+                  key={submission.id}
+                  submissionId={submission.id}
+                  evaluation={evaluation}
+                  latestScore={latestScore}
+                />
 
                 <SubmissionSection submission={submission} />
 
