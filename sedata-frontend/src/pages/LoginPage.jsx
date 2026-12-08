@@ -88,12 +88,6 @@ export default function LoginPage() {
 
           <div className="flex items-center gap-3">
             <Link
-              to="/account-settings"
-              className="text-sm font-medium text-[#546b7d] transition hover:text-[#183044]"
-            >
-              Account settings
-            </Link>
-            <Link
               to="/register"
               className="rounded-lg bg-[#105f5b] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0c4946]"
             >

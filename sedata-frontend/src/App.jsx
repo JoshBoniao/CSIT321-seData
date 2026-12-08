@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import AccountSettingsPage from "./pages/AccountSettingsPage";
 import TeacherLayout from "./components/teacher/TeacherLayout.jsx";
 import TeacherDashboard from "./pages/teacher/TeacherDashboard.jsx";
 import StudentDashboard from "./pages/student/StudentDashboard";
@@ -59,7 +58,6 @@ export default function App() {
 
         <Route path="/register" element={<RegisterPage />} />
 
-        <Route path="/account-settings" element={<AccountSettingsPage />} />
 
         <Route
           path="/student-dashboard"
