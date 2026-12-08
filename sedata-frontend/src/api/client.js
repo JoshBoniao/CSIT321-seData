@@ -5,9 +5,15 @@ async function request(path, options = {}) {
     ...options,
   })
   if (!res.ok) {
-    const text = await res.text()
-    throw new Error(text || 'The server answered ' + res.status)
-  }
+  const text = await res.text()
+  const error = new Error(
+    text || 'The server answered ' + res.status
+  )
+
+  error.status = res.status
+
+  throw error
+}
   if (res.status === 204) return null
   const text = await res.text()
   if (!text) return null
