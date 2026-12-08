@@ -14,7 +14,7 @@ export default function ProtectedRoute({ children, allowedRole }) {
   if (allowedRole && user.role !== allowedRole) {
     return (
       <Navigate
-        to={user.role === "teacher" ? "/teacher-dashboard" : "/student-dashboard"}
+        to={user.role === "teacher" ? "/TeacherDashboard" : "/student-dashboard"}
         replace
       />
     );
