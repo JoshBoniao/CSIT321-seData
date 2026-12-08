@@ -9,8 +9,9 @@ import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentClassrooms from "./pages/student/StudentClassrooms";
 import StudentClassroomDetails from "./pages/student/StudentClassroomDetails";
 import StudentAssignmentDetails from "./pages/student/StudentAssignmentDetails";
-import GradingFinalization from './pages/teacher/GradingFinalization.jsx'
+import GradingFinalization from "./pages/teacher/GradingFinalization.jsx";
 import StudentMySubmissions from "./pages/student/StudentMySubmissions";
+import StudentEvaluationDetails from "./pages/student/StudentEvaluationDetails";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TeacherClassroom from "./pages/teacher/TeacherClassroom.jsx";
 import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
@@ -103,6 +104,15 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="student">
               <StudentMySubmissions />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/student-evaluations/:id"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentEvaluationDetails />
             </ProtectedRoute>
           }
         />
