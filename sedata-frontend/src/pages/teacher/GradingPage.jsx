@@ -1,132 +1,204 @@
 import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getAssignments } from '../../api/assignments.js'
-import { getClassrooms } from '../../api/classroom.js'
-import { getScoreHistory } from '../../api/scoreHistory.js'
-import { getSubmissions } from '../../api/submissions.js'
+import { logAction } from '../../api/auditLog.js'
+import { getCriteria } from '../../api/rubricCriteria.js'
+import { getRubrics } from '../../api/rubrics.js'
+import { finalizeScore, getScoreHistory } from '../../api/scoreHistory.js'
+import { getSubmissionById } from '../../api/submissions.js'
 import { getUsers } from '../../api/users.js'
+import Card from '../../components/Card.jsx'
 import PageHeader from '../../components/PageHeader.jsx'
 import Status from '../../components/Status.jsx'
-import { inputClass } from '../../components/ui.js'
+import { inputClass, labelClass, linkButton, primaryButton } from '../../components/ui.js'
 import { formatDate } from '../../format.js'
-import { useFetch } from '../../hooks.js'
+import { useCurrentUser, useFetch } from '../../hooks.js'
 
-function loadRecords() {
+function loadGrading(submissionId) {
   return Promise.all([
-    getScoreHistory(),
-    getSubmissions(),
-    getUsers(),
+    getSubmissionById(submissionId),
     getAssignments(),
-    getClassrooms(),
-  ]).then(([history, submissions, users, assignments, classrooms]) => ({
-    history,
-    submissions,
-    users,
-    assignments,
-    classrooms,
-  }))
+    getRubrics(),
+    getCriteria(),
+    getUsers(),
+    getScoreHistory(),
+  ]).then(([submission, assignments, rubrics, criteria, users, history]) => {
+    const assignment = assignments.find((a) => a.id === submission.assignment_id)
+    const rubric = rubrics.find((r) => r.assignment_id === submission.assignment_id)
+    return {
+      submission,
+      assignment,
+      rubric,
+      criteria: rubric ? criteria.filter((c) => c.rubric_id === rubric.id) : [],
+      student: users.find((u) => u.user_id === submission.student_id),
+      history: history
+        .filter((h) => h.submission_id === submission.id)
+        .sort((a, b) => new Date(b.finalized_at) - new Date(a.finalized_at)),
+    }
+  })
 }
 
-function GradeRecords() {
-  const { data, loading, error } = useFetch(loadRecords)
-  const [classroomId, setClassroomId] = useState('')
-  const [assignmentId, setAssignmentId] = useState('')
+function GradingPage() {
+  const { submissionId } = useParams()
+  const { data, loading, error, reload } = useFetch(() => loadGrading(submissionId), [submissionId])
 
   if (loading || error) {
     return (
       <>
-        <PageHeader title="Grade records" />
+        <PageHeader title="Grade submission" />
         <Status loading={loading} error={error} />
       </>
     )
   }
 
-  // Each score record -> its submission -> student, assignment, classroom.
-  const rows = data.history
-    .map((score) => {
-      const submission = data.submissions.find((s) => s.id === score.submission_id)
-      const assignment = data.assignments.find((a) => a.id === submission?.assignment_id)
-      return {
-        score,
-        student: data.users.find((u) => u.user_id === submission?.student_id),
-        assignment,
-        classroom: data.classrooms.find((c) => c.id === assignment?.classroomId),
-      }
-    })
-    .filter((row) => !classroomId || String(row.classroom?.id) === classroomId)
-    .filter((row) => !assignmentId || String(row.assignment?.id) === assignmentId)
-    .sort((a, b) => new Date(b.score.finalized_at) - new Date(a.score.finalized_at))
+  return <GradingWorkspace key={submissionId} data={data} reload={reload} />
+}
 
-  const assignmentChoices = data.assignments.filter(
-    (a) => !classroomId || String(a.classroomId) === classroomId
-  )
+function GradingWorkspace({ data, reload }) {
+  const navigate = useNavigate()
+  const { currentUser } = useCurrentUser()
+  const { submission, assignment, rubric, criteria, student, history } = data
+
+  // one entry per criterion id, plus "total" used when there is no rubric
+  const [scores, setScores] = useState({})
+  const [manualTotal, setManualTotal] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const hasRubric = criteria.length > 0
+  const maxTotal = criteria.reduce((sum, c) => sum + c.max_points, 0)
+  const total = hasRubric
+    ? criteria.reduce((sum, c) => sum + (Number(scores[c.id]) || 0), 0)
+    : Number(manualTotal) || 0
+
+  async function handleFinalize(e) {
+    e.preventDefault()
+    if (hasRubric) {
+      const bad = criteria.find((c) => {
+        const value = Number(scores[c.id] ?? 0)
+        return value < 0 || value > c.max_points
+      })
+      if (bad) {
+        setError('"' + bad.criterion + '" must be between 0 and ' + bad.max_points)
+        return
+      }
+    } else if (manualTotal === '' || total < 0) {
+      setError('Enter a score of 0 or more')
+      return
+    }
+    setSaving(true)
+    setError('')
+    try {
+      // ScoreHistory always appends, so regrading keeps the old records.
+      const saved = await finalizeScore({
+        submission_id: submission.id,
+        final_score: total,
+        scored_by: 'TEACHER',
+      })
+      logAction(currentUser?.user_id, 'FINALIZE_SCORE ' + saved.id + ' for submission ' + submission.id, 'ScoreHistory')
+      navigate('/grading')
+    } catch (err) {
+      setError(err.message)
+      setSaving(false)
+    }
+  }
 
   return (
     <>
-      <PageHeader title="Grade records" />
+      <PageHeader title="Grade submission">
+        <Link to="/grading" className={linkButton}>
+          Back to grading
+        </Link>
+      </PageHeader>
 
-      <div className="mb-6 flex max-w-2xl gap-3">
-        <select
-          value={classroomId}
-          onChange={(e) => {
-            setClassroomId(e.target.value)
-            setAssignmentId('')
-          }}
-          className={inputClass + ' bg-white'}
-        >
-          <option value="">All classrooms</option>
-          {data.classrooms.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <select
-          value={assignmentId}
-          onChange={(e) => setAssignmentId(e.target.value)}
-          className={inputClass + ' bg-white'}
-        >
-          <option value="">All assignments</option>
-          {assignmentChoices.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.title}
-            </option>
-          ))}
-        </select>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+        <Card>
+          <h3 className="text-lg font-bold text-[#183044]">
+            {assignment ? assignment.title : 'Assignment ' + submission.assignment_id}
+          </h3>
+          <p className="text-sm text-[#546b7d]">
+            {student ? student.username : 'Student ' + submission.student_id} · Submitted{' '}
+            {formatDate(submission.submitted_at)}
+          </p>
+          {assignment?.instructions && (
+            <>
+              <p className={labelClass + ' mt-4'}>Instructions</p>
+              <p className="mt-1 text-base whitespace-pre-wrap text-[#183044]">{assignment.instructions}</p>
+            </>
+          )}
+          <p className={labelClass + ' mt-4'}>Answer</p>
+          <p className="mt-1 text-base break-words whitespace-pre-wrap text-[#183044]">{submission.content}</p>
+        </Card>
+
+        <div className="grid gap-5">
+          <Card>
+            <form onSubmit={handleFinalize} className="grid gap-4">
+              <h3 className="text-lg font-bold text-[#183044]">{rubric ? rubric.title : 'No rubric attached'}</h3>
+
+              {hasRubric ? (
+                criteria.map((c) => (
+                  <label key={c.id} className="flex items-center justify-between gap-4">
+                    <span className="text-base">{c.criterion}</span>
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min="0"
+                        max={c.max_points}
+                        step="0.5"
+                        value={scores[c.id] ?? ''}
+                        onChange={(e) => setScores({ ...scores, [c.id]: e.target.value })}
+                        className={inputClass + ' max-w-[110px]'}
+                      />
+                      <span className="text-sm text-[#546b7d]">/ {c.max_points}</span>
+                    </span>
+                  </label>
+                ))
+              ) : (
+                <label className="grid gap-2">
+                  <span className={labelClass}>Total score</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    value={manualTotal}
+                    onChange={(e) => setManualTotal(e.target.value)}
+                    className={inputClass}
+                  />
+                </label>
+              )}
+
+              <p className="text-lg font-bold text-[#183044]">
+                Total: {total}
+                {hasRubric && ' / ' + maxTotal}
+              </p>
+              {error && <p className="text-sm text-red-600">{error}</p>}
+              <button type="submit" disabled={saving} className={primaryButton}>
+                {saving ? 'Saving...' : 'Finalize score'}
+              </button>
+            </form>
+          </Card>
+
+          {history.length > 0 && (
+            <Card>
+              <h3 className="mb-3 text-lg font-bold text-[#183044]">Score history</h3>
+              <ul className="grid gap-2">
+                {history.map((h) => (
+                  <li key={h.id} className="text-base">
+                    {h.final_score} · {h.scored_by}
+                    {h.challenge_id && ' (challenge ' + h.challenge_id + ')'}
+                    <span className="text-sm text-[#546b7d]"> · {formatDate(h.finalized_at)}</span>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" onClick={reload} className={linkButton + ' mt-3'}>
+                Refresh
+              </button>
+            </Card>
+          )}
+        </div>
       </div>
-
-      <Status empty={rows.length === 0} emptyText="No grade records found" />
-      {rows.length > 0 && (
-        <table className="w-full max-w-5xl bg-white text-left text-base border border-[#dce5ea]">
-          <thead>
-            <tr className="border-b border-[#dce5ea] text-sm text-[#546b7d]">
-              <th className="px-4 py-3 font-normal">Student</th>
-              <th className="px-4 py-3 font-normal">Classroom</th>
-              <th className="px-4 py-3 font-normal">Assignment</th>
-              <th className="px-4 py-3 font-normal">Score</th>
-              <th className="px-4 py-3 font-normal">Scored by</th>
-              <th className="px-4 py-3 font-normal">Finalized</th>
-              <th className="px-4 py-3 font-normal">Revision</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ score, student, assignment, classroom }) => (
-              <tr key={score.id} className="border-b border-[#eef2f6]">
-                <td className="px-4 py-3">{student ? student.username : '-'}</td>
-                <td className="px-4 py-3">{classroom ? classroom.name : '-'}</td>
-                <td className="px-4 py-3">{assignment ? assignment.title : '-'}</td>
-                <td className="px-4 py-3">{score.final_score}</td>
-                <td className="px-4 py-3">{score.scored_by}</td>
-                <td className="px-4 py-3 text-sm text-[#546b7d]">{formatDate(score.finalized_at)}</td>
-                <td className="px-4 py-3 text-sm text-[#546b7d]">
-                  {score.challenge_id ? 'Challenge ' + score.challenge_id : '-'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
     </>
   )
 }
 
-export default GradeRecords
+export default GradingPage
