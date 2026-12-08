@@ -18,6 +18,7 @@ import AssignmentForm from "./pages/teacher/AssignmentForm.jsx";
 import RubricManagement from "./pages/teacher/RubricManagement.jsx";
 import ChallengeManagement from "./pages/teacher/ChallengeManagement.jsx";
 import ClassroomDetails from "./pages/teacher/ClassroomDetails.jsx"
+import AssignmentSubmissions from './pages/teacher/AssignmentSubmissions.jsx'
 
 function getStoredUser() {
   try {
@@ -69,7 +70,8 @@ export default function App() {
               <TeacherLayout />
             </ProtectedRoute>
           }
-        >
+        > 
+          <Route path="assignments/:id/submissions" element={<AssignmentSubmissions />} />
           <Route path="TeacherDashboard" element={<TeacherDashboard />} />
           <Route path="classrooms" element={<TeacherClassroom />} />
           <Route path="classrooms/:classroomId/assignments/new" element={<AssignmentForm />}/>
