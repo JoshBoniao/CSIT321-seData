@@ -14,6 +14,9 @@ public class DeletionRequest {
     @Column(unique = true)
     private Integer submission_id;
 
+    // Retain the assignment reference after the related submission is deleted.
+    private Long assignment_id;
+
     @Column(nullable = false)
     private Integer student_id;
 
@@ -56,6 +59,14 @@ public class DeletionRequest {
 
     public void setSubmission_id(Integer submission_id) {
         this.submission_id = submission_id;
+    }
+
+    public Long getAssignment_id() {
+        return assignment_id;
+    }
+
+    public void setAssignment_id(Long assignment_id) {
+        this.assignment_id = assignment_id;
     }
 
     public Integer getStudent_id() {

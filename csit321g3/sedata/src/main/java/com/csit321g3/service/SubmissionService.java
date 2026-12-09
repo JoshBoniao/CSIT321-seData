@@ -1,9 +1,11 @@
 package com.csit321g3.service;
 
 import com.csit321g3.entity.Submission;
+import com.csit321g3.entity.DeletionRequest;
 import com.csit321g3.repository.SubmissionRepository;
 import com.csit321g3.repository.AssignmentRepository;
 import com.csit321g3.repository.EnrollmentRepository;
+import com.csit321g3.repository.DeletionRequestRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,9 @@ public class SubmissionService {
 
     @Autowired
     private EnrollmentRepository enrollments;
+
+    @Autowired
+    private DeletionRequestRepository deletionRequests;
 
     // Create a text-only submission with consent
     public Submission submit(
@@ -73,6 +78,16 @@ public class SubmissionService {
         if (assignment.getClassroomId() == null
                 || !enrollments.isEnrolled(assignment.getClassroomId(), submission.getStudent_id())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not enrolled in this classroom.");
+        }
+        if (deletionRequests.countCompletedDeletionForAssignment(
+                submission.getStudent_id(),
+                assignment.getId(),
+                assignment.getClassroomId(),
+                assignment.getTitle() != null ? assignment.getTitle() : "Untitled Assignment",
+                DeletionRequest.COMPLETED) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This assignment was removed from your work after your approved deletion request.");
         }
         if (assignment.getDueDate() != null && Instant.now().isAfter(assignment.getDueDate())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The submission deadline has passed.");
