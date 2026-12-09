@@ -22,8 +22,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -49,6 +47,9 @@ public class AiEvaluationService {
 
     @Autowired
     private AttachmentStorageService attachmentStorageService;
+
+    @Autowired
+    private AttachmentTextExtractor attachmentTextExtractor;
 
     @Value("${gemini.api.key:}")
     private String geminiApiKey;
@@ -145,23 +146,25 @@ public class AiEvaluationService {
         if (submission.getContent() != null && !submission.getContent().isBlank()) {
             sb.append(submission.getContent().trim());
         }
-        if (submission.getAttachment_name() != null && !submission.getAttachment_name().isBlank()) {
-            if (sb.length() > 0) {
-                sb.append("\n\n");
-            }
-            sb.append("[Attached file: ").append(submission.getAttachment_name()).append("]");
-            if (submission.getAttachment_path() != null
-                    && submission.getAttachment_name().toLowerCase().endsWith(".txt")) {
-                try {
-                    Path file = attachmentStorageService.getFile(submission.getAttachment_path());
-                    String text = Files.readString(file, StandardCharsets.UTF_8);
-                    sb.append("\n").append(text);
-                } catch (IOException ignored) {
-                    // Skip unreadable attachment contents
+        if (submission.getAttachment_path() != null) {
+            try {
+                Path file = attachmentStorageService.getFile(submission.getAttachment_path());
+                if (sb.length() > 0) {
+                    sb.append("\n\n");
                 }
+                sb.append("[Attached file: ").append(submission.getAttachment_name()).append("]\n");
+                sb.append(attachmentTextExtractor.read(file));
+            } catch (IOException | IllegalArgumentException e) {
+                throw new IllegalArgumentException(
+                        "The attachment could not be read completely. Grade this submission manually.", e);
             }
+        } else if (submission.getAttachment_name() != null && !submission.getAttachment_name().isBlank()) {
+            throw new IllegalArgumentException("The attachment is missing. Grade this submission manually.");
         }
-        return sb.length() > 0 ? sb.toString() : "(Empty submission)";
+        if (sb.length() == 0) {
+            throw new IllegalArgumentException("The submission has no readable content to evaluate.");
+        }
+        return sb.toString();
     }
 
     private String buildEvaluationPrompt(
