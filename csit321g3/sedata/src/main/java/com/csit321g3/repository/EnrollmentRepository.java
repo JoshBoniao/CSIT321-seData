@@ -6,5 +6,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 @Repository
 public interface EnrollmentRepository extends JpaRepository<Enrollment, Integer> {
+    @org.springframework.data.jpa.repository.Query("select e.classroom_id from Enrollment e where e.student_id = :studentId")
+    java.util.Set<Long> findClassroomIdsByStudentId(Integer studentId);
+
+    @org.springframework.data.jpa.repository.Query("select e.student_id from Enrollment e where e.classroom_id in :classroomIds")
+    java.util.Set<Integer> findStudentIdsByClassroomIds(java.util.Set<Long> classroomIds);
 
 }

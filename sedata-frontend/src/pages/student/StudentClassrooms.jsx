@@ -123,49 +123,17 @@ export default function StudentClassrooms() {
       return;
     }
 
-    const classroom = classrooms.find(
-      (item) => item.classCode === code
-    );
-
-    if (!classroom) {
-      setError("Classroom code not found.");
-      return;
-    }
-
-    const alreadyJoined = studentEnrollments.some(
-      (enrollment) =>
-        Number(enrollment.classroom_id) ===
-        Number(classroom.id)
-    );
-
-    if (alreadyJoined) {
-      setError("You already joined this classroom.");
-      return;
-    }
-
     setJoining(true);
-
     try {
-      const now = new Date();
-
-      const localDateTime = new Date(
-        now.getTime() - now.getTimezoneOffset() * 60000
-      )
-        .toISOString()
-        .slice(0, 19);
-
-      const newEnrollment = await joinClassroom({
-        classroom_id: classroom.id,
-        student_id: studentId,
-        consent_given: false,
-        joined_at: localDateTime,
-      });
-
-      setEnrollments((previous) => [
-        ...previous,
-        newEnrollment,
+      const { classroom, enrollment } = await joinClassroom(code);
+      setClassrooms((previous) => [
+        ...previous.filter((item) => item.id !== classroom.id),
+        classroom,
       ]);
-
+      setEnrollments((previous) => [
+        ...previous.filter((item) => item.id !== enrollment.id),
+        enrollment,
+      ]);
       setClassCode("");
       setMessage(`Successfully joined ${classroom.name}.`);
     } catch (err) {

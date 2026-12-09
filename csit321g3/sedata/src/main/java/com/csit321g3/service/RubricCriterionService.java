@@ -4,7 +4,6 @@ import com.csit321g3.entity.RubricCriterion;
 import com.csit321g3.repository.RubricCriterionRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @Service
 public class RubricCriterionService {
@@ -22,9 +21,14 @@ public class RubricCriterionService {
         return rubricCriterionRepository.findAll();
     }
 
+    public RubricCriterion getCriterion(Integer id) {
+        return rubricCriterionRepository.findById(id)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.NOT_FOUND));
+    }
+
     public RubricCriterion putRubricCriterionById(Integer id, RubricCriterion newRubricCriterion) {
-        RubricCriterion rubricCriterion = rubricCriterionRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("RubricCriterion with ID " + id + " not found."));
+        RubricCriterion rubricCriterion = getCriterion(id);
         rubricCriterion.setRubric_id(newRubricCriterion.getRubric_id());
         rubricCriterion.setCriterion(newRubricCriterion.getCriterion());
         rubricCriterion.setMax_points(newRubricCriterion.getMax_points());

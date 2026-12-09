@@ -8,7 +8,8 @@ import jakarta.persistence.GenerationType;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name="enrollment")
+@Table(name = "enrollment", uniqueConstraints = @jakarta.persistence.UniqueConstraint(
+        name = "uq_enroll", columnNames = {"classroom_id", "student_id"}))
 public class Enrollment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

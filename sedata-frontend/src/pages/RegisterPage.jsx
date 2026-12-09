@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
+import { post } from "../api/client.js";
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -9,8 +9,6 @@ export default function RegisterPage() {
     email: "",
     password: "",
     confirmPassword: "",
-    role: "student",
-    teacherAcknowledged: false,
   });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -23,20 +21,11 @@ export default function RegisterPage() {
   }, []);
 
   function handleChange(e) {
-    const { name, value, type, checked } = e.target;
+    const { name, value } = e.target;
     setForm({
       ...form,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: value,
     });
-  }
-
-  function handleRoleSelect(selectedRole) {
-    setForm({
-      ...form,
-      role: selectedRole,
-      teacherAcknowledged: selectedRole === "teacher" ? form.teacherAcknowledged : false,
-    });
-    setError("");
   }
 
   async function handleSubmit(e) {
@@ -60,39 +49,14 @@ export default function RegisterPage() {
       return;
     }
 
-    if (form.role === "teacher" && !form.teacherAcknowledged) {
-      setError("Please acknowledge the student data confidentiality duty before registering as a teacher.");
-      return;
-    }
-
     setError("");
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_URL}/api/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username,
-          email,
-          password,
-          role: form.role,
-        }),
-      });
-
-      if (!res.ok) {
-        const errMsg = await res.text();
-        throw new Error(errMsg || `Registration failed (${res.status})`);
-      }
-
-      const data = await res.json();
+      const data = await post("/api/auth/register", { username, email, password });
       localStorage.setItem("user", JSON.stringify(data));
 
-      if (data.role === "teacher") {
-        navigate("/TeacherDashboard");
-      } else {
-        navigate("/student-dashboard");
-      }
+      navigate("/student-dashboard");
     } catch (err) {
       setError(err.message || "Unable to complete registration.");
     } finally {
@@ -150,7 +114,7 @@ export default function RegisterPage() {
               Create your seData account
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[#546b7d]">
-              Choose your academic role to initialize your encrypted workspace. Your credentials are hashed via BCrypt before storage.
+              Create a student account to join classrooms and submit work. Existing teachers can sign in with their approved accounts.
             </p>
           </div>
 
@@ -192,7 +156,7 @@ export default function RegisterPage() {
                 Register new account
               </h2>
               <p className="mt-1.5 text-sm text-[#546b7d]">
-                Complete your profile details and select your access role below.
+                Complete your profile to create a student account.
               </p>
             </div>
 
@@ -203,47 +167,6 @@ export default function RegisterPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#183044]">
-                  Select account role
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleRoleSelect("student")}
-                    className={`cursor-pointer rounded-xl border p-3.5 text-left transition ${
-                      form.role === "student"
-                        ? "border-[#105f5b] bg-[#e1f2ed]"
-                        : "border-[#dce5ea] bg-white hover:bg-[#f4f7f8]"
-                    }`}
-                  >
-                    <span className="block text-sm font-bold text-[#183044]">
-                      Student
-                    </span>
-                    <span className="mt-0.5 block text-xs text-[#546b7d]">
-                      Join classes &amp; submit work
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleRoleSelect("teacher")}
-                    className={`cursor-pointer rounded-xl border p-3.5 text-left transition ${
-                      form.role === "teacher"
-                        ? "border-[#105f5b] bg-[#e1f2ed]"
-                        : "border-[#dce5ea] bg-white hover:bg-[#f4f7f8]"
-                    }`}
-                  >
-                    <span className="block text-sm font-bold text-[#183044]">
-                      Teacher
-                    </span>
-                    <span className="mt-0.5 block text-xs text-[#546b7d]">
-                      Manage classes &amp; rubrics
-                    </span>
-                  </button>
-                </div>
-              </div>
-
               <div>
                 <label
                   htmlFor="reg-username"
@@ -331,21 +254,6 @@ export default function RegisterPage() {
                   />
                 </div>
               </div>
-
-              {form.role === "teacher" && (
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#c6e2d8] bg-[#e1f2ed] p-3.5 text-xs text-[#183044]">
-                  <input
-                    type="checkbox"
-                    name="teacherAcknowledged"
-                    checked={form.teacherAcknowledged}
-                    onChange={handleChange}
-                    className="mt-0.5 h-4 w-4 cursor-pointer accent-[#105f5b]"
-                  />
-                  <span className="leading-relaxed">
-                    <strong>Confidentiality Duty:</strong> I acknowledge that student identities visible during grading are strictly confidential under RA 10173 and will not be disclosed to unauthorized parties.
-                  </span>
-                </label>
-              )}
 
               <button
                 type="submit"

@@ -1,5 +1,6 @@
 package com.csit321g3.controller;
 
+import com.csit321g3.security.ClassroomAccess;
 import com.csit321g3.service.DeletionRequestService;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 @RequestMapping("/api/deletion-requests")
 @ConditionalOnProperty(name = "app.privacy.demo-enabled", havingValue = "true")
 public class DeletionRequestController {
+    @Autowired
+    private ClassroomAccess access;
 
     @Autowired
     private DeletionRequestService deletionRequestService;
@@ -20,6 +23,8 @@ public class DeletionRequestController {
     public ResponseEntity<?> createRequest(
             @RequestParam("submission_id") Integer submissionId,
             @RequestParam("student_id") Integer studentId) {
+        access.requireStudent();
+        access.require(access.userId().equals(studentId));
 
         try {
 
@@ -44,6 +49,8 @@ public class DeletionRequestController {
     @GetMapping("/student/{id}")
     public ResponseEntity<?> getRequestsByStudent(
             @PathVariable Integer id) {
+        access.requireStudent();
+        access.require(access.userId().equals(id));
 
         try {
 
@@ -61,6 +68,8 @@ public class DeletionRequestController {
     @GetMapping("/teacher/{id}")
     public ResponseEntity<?> getRequestsByTeacher(
             @PathVariable Integer id) {
+        access.requireTeacher();
+        access.require(access.userId().equals(id));
 
         try {
 
@@ -79,6 +88,8 @@ public class DeletionRequestController {
     public ResponseEntity<?> approveRequest(
             @PathVariable Integer id,
             @RequestParam("teacher_id") Integer teacherId) {
+        access.requireTeacher();
+        access.require(access.userId().equals(teacherId));
 
         try {
 

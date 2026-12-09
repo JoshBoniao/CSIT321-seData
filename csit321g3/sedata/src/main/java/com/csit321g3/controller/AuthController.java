@@ -7,7 +7,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.web.bind.annotation.CrossOrigin;
+import com.csit321g3.security.ApiSessionConfiguration;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,7 +23,6 @@ import com.csit321g3.repository.UserRepository;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:3000"})
 public class AuthController {
 
     @Autowired
@@ -30,7 +31,7 @@ public class AuthController {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegistrationRequest input) {
+    public ResponseEntity<?> register(@RequestBody RegistrationRequest input, HttpServletRequest request) {
         if (input.username() == null || input.username().isBlank()
                 || input.email() == null || input.email().isBlank()
                 || !validPassword(input.password())) {
@@ -45,13 +46,14 @@ public class AuthController {
 
         // Normalize role to lowercase ("student" or "teacher")
         String role = input.role() == null ? "student" : input.role().trim().toLowerCase(java.util.Locale.ROOT);
-        if (!role.equals("student") && !role.equals("teacher")) {
+        if (!role.equals("student")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Invalid role. Must be 'student' or 'teacher'.");
+                    .body("Public registration is for student accounts.");
         }
         User savedUser = userRepo.save(new User(
                 null, input.username().trim(), passwordEncoder.encode(input.password()), email, role));
 
+        startSession(request, savedUser);
         return ResponseEntity.ok(new AuthResponse(
                 savedUser.getUser_id(),
                 savedUser.getUsername(),
@@ -62,7 +64,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest request, HttpServletRequest servletRequest) {
         if (request.getEmail() == null || request.getEmail().isBlank()
                 || request.getPassword() == null
                 || request.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
@@ -83,6 +85,10 @@ public class AuthController {
                     .body("Invalid email or password.");
         }
 
+        if (!"student".equals(user.getRole()) && !"teacher".equals(user.getRole())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid account role.");
+        }
+        startSession(servletRequest, user);
         return ResponseEntity.ok(new AuthResponse(
                 user.getUser_id(),
                 user.getUsername(),
@@ -90,6 +96,23 @@ public class AuthController {
                 user.getRole(),
                 "Login successful"
         ));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    private void startSession(HttpServletRequest request, User user) {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        request.getSession(true).setAttribute(ApiSessionConfiguration.USER_ID, user.getUser_id());
     }
 
     private boolean validPassword(String password) {

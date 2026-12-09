@@ -1,5 +1,6 @@
 package com.csit321g3.controller;
 
+import com.csit321g3.security.ClassroomAccess;
 import com.csit321g3.entity.Submission;
 import com.csit321g3.service.SubmissionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/submissions")
 public class SubmissionController {
+    @Autowired
+    private ClassroomAccess access;
 
     @Autowired
     private SubmissionService submissionService;
@@ -22,6 +25,9 @@ public class SubmissionController {
     public ResponseEntity<?> submit(
             @RequestBody Submission submission,
             @RequestParam(value = "consent_given", defaultValue = "false") boolean consentGiven) {
+        access.requireStudent();
+        submission.setStudent_id(access.userId());
+        requireEnrollment(submission.getAssignment_id());
 
         try {
             return ResponseEntity.status(201)
@@ -40,16 +46,17 @@ public class SubmissionController {
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> uploadSubmission(
             @RequestParam("assignment_id") Integer assignmentId,
-            @RequestParam("student_id") Integer studentId,
             @RequestParam(value = "content", required = false) String content,
             @RequestParam(value = "attachment", required = false) MultipartFile attachment,
             @RequestParam(value = "consent_given", defaultValue = "false") boolean consentGiven) {
+        access.requireStudent();
+        requireEnrollment(assignmentId);
 
         try {
             Submission submission = new Submission();
 
             submission.setAssignment_id(assignmentId);
-            submission.setStudent_id(studentId);
+            submission.setStudent_id(access.userId());
             submission.setContent(content);
 
             Submission savedSubmission = submissionService.submit(
@@ -75,13 +82,15 @@ public class SubmissionController {
     // Retrieve all submissions
     @GetMapping("/get")
     public List<Submission> getAllSubmissions() {
-        return submissionService.getAllSubmissions();
+        return submissionService.getAllSubmissions().stream()
+                .filter(access::canReadSubmission).toList();
     }
 
     // Retrieve submission by ID
     @GetMapping("/get/{id}")
     public ResponseEntity<?> getSubmissionById(
             @PathVariable Integer id) {
+        access.require(access.canReadSubmission(id));
 
         try {
             return ResponseEntity.ok(
@@ -97,6 +106,7 @@ public class SubmissionController {
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<?> deleteSubmission(
             @PathVariable Integer id) {
+        access.requireGradingAccess(id);
 
         try {
 
@@ -113,5 +123,9 @@ public class SubmissionController {
 
             return ResponseEntity.notFound().build();
         }
+    }
+
+    private void requireEnrollment(Integer assignmentId) {
+        access.require(assignmentId != null && access.canReadAssignment(assignmentId.longValue()));
     }
 }

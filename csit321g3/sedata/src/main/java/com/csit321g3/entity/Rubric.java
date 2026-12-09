@@ -1,5 +1,6 @@
 package com.csit321g3.entity;
 import jakarta.persistence.Entity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -13,6 +14,17 @@ public class Rubric {
     private Integer id;
     private Long assignment_id;
     private String title;
+
+    private Integer ownerId;
+
+    @JsonIgnore
+    public Integer getOwnerId() {
+        return ownerId;
+    }
+
+    public void setOwnerId(Integer ownerId) {
+        this.ownerId = ownerId;
+    }
 
     public Rubric(){}
     public Rubric(Long assignment_id, String title){

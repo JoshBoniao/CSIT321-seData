@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8081";
+import { post } from "../api/client.js";
 
 export default function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -34,18 +34,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_URL}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (!res.ok) {
-        const errMsg = await res.text();
-        throw new Error(errMsg || `Login failed (${res.status})`);
-      }
-
-      const data = await res.json();
+      const data = await post("/api/auth/login", { email, password });
       localStorage.setItem("user", JSON.stringify(data));
 
       if (data.role === "teacher") {
@@ -111,7 +100,7 @@ export default function LoginPage() {
               Sign in to your protected seData workspace
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[#546b7d]">
-              Access your classrooms, consent-gated submissions, and rubric evaluations with encrypted credentials and strict student-teacher role isolation.
+              Access your classrooms, consent-gated submissions, and rubric evaluations with server-verified student and teacher access.
             </p>
           </div>
 

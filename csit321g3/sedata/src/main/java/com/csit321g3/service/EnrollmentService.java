@@ -1,42 +1,45 @@
 package com.csit321g3.service;
 
+import com.csit321g3.entity.Classroom;
 import com.csit321g3.entity.Enrollment;
+import com.csit321g3.repository.ClassroomRepository;
 import com.csit321g3.repository.EnrollmentRepository;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.Locale;
 
 @Service
 public class EnrollmentService {
-    private final EnrollmentRepository enrollmentRepository;
+    private final EnrollmentRepository enrollments;
+    private final ClassroomRepository classrooms;
 
-    public EnrollmentService(EnrollmentRepository enrollmentRepository) {
-        this.enrollmentRepository = enrollmentRepository;
+    public EnrollmentService(EnrollmentRepository enrollments, ClassroomRepository classrooms) {
+        this.enrollments = enrollments;
+        this.classrooms = classrooms;
     }
 
-    public Enrollment postEnrollment(Enrollment enrollment) {
-        return enrollmentRepository.save(enrollment);
+    public JoinedClassroom joinByCode(String code, Integer studentId) {
+        if (code == null || code.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a classroom code.");
+        }
+        Classroom classroom = classrooms.findByClassCode(code.trim().toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Classroom code not found."));
+        var enrollment = new Enrollment(classroom.getId(), studentId, false, LocalDateTime.now());
+        try {
+            return new JoinedClassroom(classroom, enrollments.saveAndFlush(enrollment));
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You already joined this classroom.", e);
+        }
     }
 
     public List<Enrollment> getAllEnrollments() {
-        return enrollmentRepository.findAll();
+        return enrollments.findAll();
     }
 
-    public Enrollment putEnrollmentById(Integer id, Enrollment newEnrollment) {
-        Enrollment enrollment = enrollmentRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Enrollment with ID " + id + " not found."));
-        enrollment.setClassroom_id(newEnrollment.getClassroom_id());
-        enrollment.setStudent_id(newEnrollment.getStudent_id());
-        enrollment.setConsent_given(newEnrollment.getConsent_given());
-        enrollment.setJoined_at(newEnrollment.getJoined_at());
-        return enrollmentRepository.save(enrollment);
-    }
-
-    public String deleteEnrollmentById(Integer id) {
-        if (enrollmentRepository.existsById(id)) {
-            enrollmentRepository.deleteById(id);
-            return "Enrollment with ID " + id + " has been deleted.";
-        }
-        return "Enrollment with ID " + id + " not found.";
-    }
+    public record JoinedClassroom(Classroom classroom, Enrollment enrollment) {}
 }

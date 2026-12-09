@@ -1,10 +1,16 @@
+import { signOut } from "../../api/auth.js"
 import { NavLink, useNavigate } from 'react-router-dom'
 
 function TeacherSidebar({ links }) {
   const navigate = useNavigate()
 
-  const handleLogout = () => {
-    localStorage.removeItem('user')
+  const handleLogout = async () => {
+    try {
+      await signOut()
+    } catch (error) {
+      window.alert(error.message)
+      return
+    }
     navigate('/login', { replace: true })
   }
 

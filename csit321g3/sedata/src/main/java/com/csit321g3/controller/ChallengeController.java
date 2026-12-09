@@ -1,5 +1,6 @@
 package com.csit321g3.controller;
 
+import com.csit321g3.security.ClassroomAccess;
 import com.csit321g3.entity.Challenge;
 import com.csit321g3.service.ChallengeService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/challenges")
 public class ChallengeController {
+    @Autowired
+    private ClassroomAccess access;
 
     @Autowired
     private ChallengeService challengeService;
@@ -20,6 +23,8 @@ public class ChallengeController {
     @PostMapping("/post")
     public ResponseEntity<?> raiseChallenge(
             @RequestBody Challenge challenge) {
+        access.requireStudent();
+        access.require(access.canReadSubmission(challenge.getSubmission_id()));
 
         try {
             return ResponseEntity.status(201)
@@ -34,7 +39,8 @@ public class ChallengeController {
     // Retrieve all challenges
     @GetMapping("/get")
     public List<Challenge> getAllChallenges() {
-        return challengeService.getAllChallenges();
+        return challengeService.getAllChallenges().stream()
+                .filter(challenge -> access.canReadSubmission(challenge.getSubmission_id())).toList();
     }
 
     // Retrieve challenge by ID
@@ -44,7 +50,7 @@ public class ChallengeController {
 
         try {
             return ResponseEntity.ok(
-                    challengeService.getChallengeById(id));
+                    readableChallenge(id));
 
         } catch (RuntimeException e) {
             if ("Challenge not found.".equals(e.getMessage())) {
@@ -58,6 +64,7 @@ public class ChallengeController {
     @GetMapping("/submission/{submissionId}")
     public List<Challenge> getChallengesBySubmissionId(
             @PathVariable Integer submissionId) {
+        access.require(access.canReadSubmission(submissionId));
 
         return challengeService
                 .getChallengesBySubmissionId(submissionId);
@@ -68,7 +75,8 @@ public class ChallengeController {
     public List<Challenge> getChallengesByStatus(
             @PathVariable String status) {
 
-        return challengeService.getChallengesByStatus(status);
+        return challengeService.getChallengesByStatus(status).stream()
+                .filter(challenge -> access.canReadSubmission(challenge.getSubmission_id())).toList();
     }
 
     // Approve or reject a challenge
@@ -78,6 +86,8 @@ public class ChallengeController {
             @RequestBody Map<String, String> request) {
 
         try {
+            access.requireTeacher();
+            readableChallenge(id);
             String status = request.get("status");
 
             return ResponseEntity.ok(
@@ -93,5 +103,10 @@ public class ChallengeController {
             }
             throw e;
         }
+    }
+    private Challenge readableChallenge(Integer id) {
+        Challenge challenge = challengeService.getChallengeById(id);
+        access.require(access.canReadSubmission(challenge.getSubmission_id()));
+        return challenge;
     }
 }

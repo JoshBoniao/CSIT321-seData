@@ -1,5 +1,6 @@
 package com.csit321g3.controller;
 
+import com.csit321g3.security.ClassroomAccess;
 import com.csit321g3.entity.ScoreHistory;
 import com.csit321g3.service.ScoreHistoryService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/score-history")
 public class ScoreHistoryController {
+    @Autowired
+    private ClassroomAccess access;
 
     @Autowired
     private ScoreHistoryService scoreHistoryService;
@@ -19,6 +22,8 @@ public class ScoreHistoryController {
     @PostMapping("/post")
     public ResponseEntity<?> finalizeScore(
             @RequestBody ScoreHistory scoreHistory) {
+        access.requireGradingAccess(scoreHistory.getSubmission_id());
+        scoreHistory.setScored_by("TEACHER");
 
         try {
             return ResponseEntity.status(201)
@@ -34,7 +39,8 @@ public class ScoreHistoryController {
     // Retrieve all score history records
     @GetMapping("/get")
     public List<ScoreHistory> getAllScoreHistory() {
-        return scoreHistoryService.getAllScoreHistory();
+        return scoreHistoryService.getAllScoreHistory().stream()
+                .filter(score -> access.canReadSubmission(score.getSubmission_id())).toList();
     }
 
     // Retrieve score history by ID
@@ -43,9 +49,9 @@ public class ScoreHistoryController {
             @PathVariable Integer id) {
 
         try {
-            return ResponseEntity.ok(
-                    scoreHistoryService
-                            .getScoreHistoryById(id));
+            ScoreHistory score = scoreHistoryService.getScoreHistoryById(id);
+            access.require(access.canReadSubmission(score.getSubmission_id()));
+            return ResponseEntity.ok(score);
 
         } catch (RuntimeException e) {
             if ("Score history not found.".equals(e.getMessage())) {
@@ -59,6 +65,7 @@ public class ScoreHistoryController {
     @GetMapping("/submission/{submissionId}")
     public List<ScoreHistory> getScoreHistoryBySubmissionId(
             @PathVariable Integer submissionId) {
+        access.require(access.canReadSubmission(submissionId));
 
         return scoreHistoryService
                 .getScoreHistoryBySubmissionId(submissionId);
@@ -70,13 +77,15 @@ public class ScoreHistoryController {
             @PathVariable Integer challengeId) {
 
         return scoreHistoryService
-                .getScoreHistoryByChallengeId(challengeId);
+                .getScoreHistoryByChallengeId(challengeId).stream()
+                .filter(score -> access.canReadSubmission(score.getSubmission_id())).toList();
     }
 
     // Retrieve the latest finalized score
     @GetMapping("/latest/{submissionId}")
     public ResponseEntity<?> getLatestScore(
             @PathVariable Integer submissionId) {
+        access.require(access.canReadSubmission(submissionId));
 
         try {
             return ResponseEntity.ok(

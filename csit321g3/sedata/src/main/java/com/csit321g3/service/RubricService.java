@@ -27,6 +27,7 @@ public class RubricService {
                 .orElseThrow(() -> new NoSuchElementException("Rubric with ID " + id + " not found."));
         rubric.setAssignment_id(newRubric.getAssignment_id());
         rubric.setTitle(newRubric.getTitle());
+        rubric.setOwnerId(newRubric.getOwnerId());
         return rubricRepository.save(rubric);
     }
 

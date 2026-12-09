@@ -1,3 +1,4 @@
+import { signOut } from "../../api/auth.js"
 import { NavLink, useNavigate } from "react-router-dom";
 
 const menuItems = [
@@ -48,8 +49,13 @@ const menuItems = [
 export default function StudentSidebar() {
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
+  const handleLogout = async () => {
+    try {
+      await signOut()
+    } catch (error) {
+      window.alert(error.message)
+      return
+    }
     navigate("/login", { replace: true });
   };
 

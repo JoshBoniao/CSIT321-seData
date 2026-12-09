@@ -1,5 +1,6 @@
 package com.csit321g3.controller;
 
+import com.csit321g3.security.ClassroomAccess;
 import com.csit321g3.entity.AiEvaluation;
 import com.csit321g3.service.AiEvaluationService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/evaluations")
 public class AiEvaluationController {
+    @Autowired
+    private ClassroomAccess access;
 
     @Autowired
     private AiEvaluationService aiEvaluationService;
@@ -19,6 +22,7 @@ public class AiEvaluationController {
     @PostMapping("/post")
     public ResponseEntity<?> evaluate(
             @RequestBody AiEvaluation evaluation) {
+        access.requireGradingAccess(evaluation.getSubmission_id());
 
         try {
             return ResponseEntity.ok(
@@ -33,6 +37,7 @@ public class AiEvaluationController {
     @PostMapping("/generate/{submissionId}")
     public ResponseEntity<?> generateWithAi(
             @PathVariable Integer submissionId) {
+        access.requireGradingAccess(submissionId);
 
         try {
             return ResponseEntity.ok(
@@ -47,7 +52,8 @@ public class AiEvaluationController {
     // Retrieve all evaluations
     @GetMapping("/get")
     public List<AiEvaluation> getAllEvaluations() {
-        return aiEvaluationService.getAllEvaluations();
+        return aiEvaluationService.getAllEvaluations().stream()
+                .filter(evaluation -> access.canReadSubmission(evaluation.getSubmission_id())).toList();
     }
 
     // Retrieve evaluation by ID
@@ -56,8 +62,11 @@ public class AiEvaluationController {
             @PathVariable Integer id) {
 
         try {
-            return ResponseEntity.ok(
-                    aiEvaluationService.getEvaluationById(id));
+            AiEvaluation evaluation = aiEvaluationService.getEvaluationById(id);
+            access.require(access.canReadSubmission(evaluation.getSubmission_id()));
+            return ResponseEntity.ok(evaluation);
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            throw e;
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }
@@ -67,6 +76,7 @@ public class AiEvaluationController {
     @GetMapping("/submission/{submissionId}")
     public ResponseEntity<?> getEvaluationBySubmissionId(
             @PathVariable Integer submissionId) {
+        access.require(access.canReadSubmission(submissionId));
 
         try {
             return ResponseEntity.ok(
@@ -83,8 +93,11 @@ public class AiEvaluationController {
             @PathVariable Integer id) {
 
         try {
+            access.requireGradingAccess(aiEvaluationService.getEvaluationById(id).getSubmission_id());
             aiEvaluationService.deleteEvaluation(id);
             return ResponseEntity.noContent().build();
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            throw e;
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }
