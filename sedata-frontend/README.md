@@ -1,16 +1,19 @@
-# React + Vite
+# SeData frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Run npm ci and npm run dev from this folder. Start the Spring backend separately.
+Vite forwards /api to http://localhost:8081 by default. To use another port,
+copy .env.example to .env.local and set VITE_BACKEND_URL. The same proxy is used
+with npm run preview for checking a local production build.
 
-Currently, two official plugins are available:
+For production, run npm run build and serve the dist directory. On the same HTTPS
+origin, forward /api requests to Spring and serve index.html for application routes.
+Set SEDATA_SECURE_COOKIE=true on the deployed backend so its session cookie is
+HTTPS-only. The Vite proxy is for local development and preview.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Public registration creates student accounts. A trusted database administrator can
+promote an approved, verified account to the teacher role in tbluser. Existing
+teacher accounts should be reviewed if public teacher signup was previously enabled.
+Review affected accounts for password resets if an earlier version was exposed.
+Legacy rubrics attached to assignments are scoped to the assignment owner.
+To restore access to a legacy unattached rubric, assign its owner_id to the verified
+teacher after Hibernate adds the column.
