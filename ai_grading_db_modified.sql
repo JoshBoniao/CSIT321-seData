@@ -196,7 +196,7 @@ CREATE TABLE `score_history` (
 
 CREATE TABLE `submission` (
   `id` int(11) NOT NULL,
-  `assignment_id` int(11) NOT NULL,
+  `assignment_id` bigint(20) NOT NULL,
   `student_id` int(11) NOT NULL,
   `content` text DEFAULT NULL,
   `submitted_at` datetime NOT NULL DEFAULT current_timestamp(),
@@ -477,6 +477,10 @@ ALTER TABLE `deletion_request`
   ADD CONSTRAINT `fk_deletion_processor` FOREIGN KEY (`processed_by`) REFERENCES `tbluser` (`user_id`) ON DELETE SET NULL,
   ADD CONSTRAINT `fk_deletion_student` FOREIGN KEY (`student_id`) REFERENCES `tbluser` (`user_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_deletion_submission` FOREIGN KEY (`submission_id`) REFERENCES `submission` (`id`) ON DELETE SET NULL;
+ALTER TABLE submission
+  ADD CONSTRAINT fk_submission_assignment FOREIGN KEY (assignment_id)
+  REFERENCES assignment (id) ON DELETE RESTRICT;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

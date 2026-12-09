@@ -1,6 +1,10 @@
 package com.csit321g3.service;
 import com.csit321g3.entity.Classroom;
 import com.csit321g3.repository.ClassroomRepository;
+import com.csit321g3.repository.SubmissionRepository;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.NoSuchElementException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +13,9 @@ import org.springframework.stereotype.Service;
 public class ClassroomService {
     @Autowired
     ClassroomRepository crepo;
+
+    @Autowired
+    private SubmissionRepository submissions;
 
     public ClassroomService() {
     }
@@ -63,7 +70,14 @@ public class ClassroomService {
     // D - Delete
     public String deleteClassroom(Long id) {
         if (crepo.existsById(id)) {
-            crepo.deleteById(id);
+            if (submissions.hasSubmissionsForClassroom(id)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "This classroom contains assignments with submissions.");
+            }
+            try {
+                crepo.deleteById(id);
+            } catch (DataIntegrityViolationException e) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "This classroom has related records.", e);
+            }
             return "Classroom " + id + " is successfully deleted!";
         }
         return "Classroom " + id + " does not exist!";

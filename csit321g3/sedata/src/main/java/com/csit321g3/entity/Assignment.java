@@ -18,6 +18,12 @@ public class Assignment {
     @Column(name = "classroom_id")
     private Long classroomId;
 
+    @jakarta.persistence.ManyToOne(fetch = jakarta.persistence.FetchType.LAZY)
+    @jakarta.persistence.JoinColumn(name = "classroom_id", insertable = false, updatable = false,
+            foreignKey = @jakarta.persistence.ForeignKey(name = "fk_assignment_classroom"))
+    @org.hibernate.annotations.OnDelete(action = org.hibernate.annotations.OnDeleteAction.CASCADE)
+    private Classroom classroom;
+
     private String title;
 
     @Column(columnDefinition = "TEXT")

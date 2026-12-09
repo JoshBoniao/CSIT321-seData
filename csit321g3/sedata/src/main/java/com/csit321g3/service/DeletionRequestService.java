@@ -74,7 +74,7 @@ public class DeletionRequestService {
 
                 // Retrieve the associated assignment
                 Assignment assignment = assignmentRepository
-                                .findById(submission.getAssignment_id().longValue())
+                                .findById(submission.getAssignment_id())
                                 .orElseThrow(() -> new IllegalArgumentException(
                                                 "Associated assignment not found."));
 

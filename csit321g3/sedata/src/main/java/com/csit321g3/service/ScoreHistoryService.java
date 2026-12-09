@@ -97,7 +97,7 @@ public class ScoreHistoryService {
 
                 // Retrieve the assignment's retention policy
                 Assignment assignment = assignmentRepository
-                                .findById(submission.getAssignment_id().longValue())
+                                .findById(submission.getAssignment_id())
                                 .orElseThrow(() -> new IllegalArgumentException(
                                                 "Associated assignment does not exist."));
 

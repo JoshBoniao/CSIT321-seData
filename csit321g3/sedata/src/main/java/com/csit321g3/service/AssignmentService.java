@@ -2,6 +2,8 @@ package com.csit321g3.service;
 
 import com.csit321g3.entity.Assignment;
 import com.csit321g3.repository.AssignmentRepository;
+import com.csit321g3.repository.SubmissionRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -16,6 +18,9 @@ public class AssignmentService {
 
     @Autowired
     AssignmentRepository assrepo;
+
+    @Autowired
+    private SubmissionRepository submissions;
 
     private static final int DEFAULT_RETENTION_DAYS = 30;
     private static final int MIN_RETENTION_DAYS = 1;
@@ -91,7 +96,14 @@ public class AssignmentService {
 
         if (assrepo.existsById(id)) {
 
-            assrepo.deleteById(id);
+            if (submissions.hasSubmissionsForAssignment(id)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "This assignment has submissions.");
+            }
+            try {
+                assrepo.deleteById(id);
+            } catch (DataIntegrityViolationException e) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "This assignment has related records.", e);
+            }
 
             return "Assignment " + id
                     + " is successfully deleted!";

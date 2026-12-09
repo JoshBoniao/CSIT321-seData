@@ -47,7 +47,7 @@ public class SubmissionController {
     // Create submission with consent and optional file attachment
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> uploadSubmission(
-            @RequestParam("assignment_id") Integer assignmentId,
+            @RequestParam("assignment_id") Long assignmentId,
             @RequestParam(value = "content", required = false) String content,
             @RequestParam(value = "attachment", required = false) MultipartFile attachment,
             @RequestParam(value = "consent_given", defaultValue = "false") boolean consentGiven) {

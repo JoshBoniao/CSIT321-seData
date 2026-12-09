@@ -96,8 +96,7 @@ public class ClassroomAccess {
         if (!isTeacher()) {
             return Objects.equals(userId(), submission.getStudent_id());
         }
-        Integer assignmentId = submission.getAssignment_id();
-        return assignmentId != null && canReadAssignment(assignmentId.longValue());
+        return canReadAssignment(submission.getAssignment_id());
     }
 
     public boolean canReadSubmission(Integer id) {

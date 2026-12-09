@@ -13,7 +13,12 @@ public class Submission {
     private Integer id;
 
     @Column(nullable = false)
-    private Integer assignment_id;
+    private Long assignment_id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assignment_id", insertable = false, updatable = false,
+            foreignKey = @ForeignKey(name = "fk_submission_assignment"))
+    private Assignment assignment;
 
     @Column(nullable = false)
     private Integer student_id;
@@ -51,11 +56,11 @@ public class Submission {
         this.id = id;
     }
 
-    public Integer getAssignment_id() {
+    public Long getAssignment_id() {
         return assignment_id;
     }
 
-    public void setAssignment_id(Integer assignment_id) {
+    public void setAssignment_id(Long assignment_id) {
         this.assignment_id = assignment_id;
     }
 

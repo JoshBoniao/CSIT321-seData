@@ -68,7 +68,7 @@ public class SubmissionService {
                     "Provide a written response or attach a file.");
         }
 
-        var assignment = assignments.findById(submission.getAssignment_id().longValue())
+        var assignment = assignments.findById(submission.getAssignment_id())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assignment not found."));
         if (assignment.getClassroomId() == null
                 || !enrollments.isEnrolled(assignment.getClassroomId(), submission.getStudent_id())) {

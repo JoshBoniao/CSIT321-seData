@@ -91,7 +91,7 @@ class ApiAccessTests {
     private Submission submission(int id) {
         var submission = new Submission();
         submission.setId(id);
-        submission.setAssignment_id(id);
+        submission.setAssignment_id((long) id);
         return submission;
     }
 
