@@ -87,6 +87,7 @@ public class DeletionRequestService {
                 DeletionRequest request = new DeletionRequest();
 
                 request.setSubmission_id(submissionId);
+                request.setAssignment_id(assignment.getId());
                 request.setStudent_id(studentId);
 
                 request.setClassroom_id(assignment.getClassroomId());

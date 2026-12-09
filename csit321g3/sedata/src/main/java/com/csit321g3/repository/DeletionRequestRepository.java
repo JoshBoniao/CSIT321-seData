@@ -45,6 +45,30 @@ public interface DeletionRequestRepository
     // Retrieve requests by status
     List<DeletionRequest> findByStatus(String status);
 
+    // Keep a student from resubmitting work they asked to have deleted.
+    // The title/classroom fallback handles completed requests created before
+    // assignment_id was added to the schema.
+    @Query("""
+            SELECT COUNT(d)
+            FROM DeletionRequest d
+            WHERE d.student_id = :studentId
+              AND d.status = :status
+              AND (
+                  d.assignment_id = :assignmentId
+                  OR (
+                      d.assignment_id IS NULL
+                      AND d.classroom_id = :classroomId
+                      AND d.assignment_title = :assignmentTitle
+                  )
+              )
+            """)
+    long countCompletedDeletionForAssignment(
+            @Param("studentId") Integer studentId,
+            @Param("assignmentId") Long assignmentId,
+            @Param("classroomId") Long classroomId,
+            @Param("assignmentTitle") String assignmentTitle,
+            @Param("status") String status);
+
     // Retrieve classroom requests by status
     @Query("""
             SELECT d FROM DeletionRequest d

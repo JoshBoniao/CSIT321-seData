@@ -8,6 +8,8 @@ import { getEnrollments } from "../../services/enrollmentService";
 import { getRubrics } from "../../api/rubrics";
 import { getRubricCriteria } from "../../api/rubricCriteria";
 import { getSubmissions, uploadSubmission } from "../../api/submissions";
+import { getStudentDeletionRequests } from "../../api/deletionRequests";
+import { isAssignmentDeletedForStudent } from "../../services/studentAssignmentService";
 
 const panelClass =
   "min-w-0 rounded-xl border border-[#dce5ea] bg-white p-5 sm:p-6";
@@ -95,6 +97,7 @@ export default function StudentAssignmentDetails() {
   const assignmentId = Number(id);
 
   const [assignment, setAssignment] = useState(null);
+  const [deletedByRequest, setDeletedByRequest] = useState(false);
   const [classroom, setClassroom] = useState(null);
   const [rubric, setRubric] = useState(null);
   const [criteria, setCriteria] = useState([]);
@@ -120,6 +123,7 @@ export default function StudentAssignmentDetails() {
       setLoading(true);
       setError("");
       setAssignment(null);
+      setDeletedByRequest(false);
       setClassroom(null);
       setRubric(null);
       setCriteria([]);
@@ -140,10 +144,12 @@ export default function StudentAssignmentDetails() {
           throw new Error("Invalid assignment ID.");
         }
 
-        const [assignmentData, enrollmentData] = await Promise.all([
-          getAssignments(),
-          getEnrollments(),
-        ]);
+        const [assignmentData, enrollmentData, deletionRequestData] =
+          await Promise.all([
+            getAssignments(),
+            getEnrollments(),
+            getStudentDeletionRequests(studentId),
+          ]);
 
         const selectedAssignment = assignmentData.find(
           (item) => Number(item.id) === assignmentId,
@@ -162,6 +168,19 @@ export default function StudentAssignmentDetails() {
 
         if (!selectedEnrollment) {
           throw new Error("You are not enrolled in this classroom.");
+        }
+
+        if (
+          isAssignmentDeletedForStudent(
+            selectedAssignment,
+            deletionRequestData,
+          )
+        ) {
+          if (active) {
+            setAssignment(selectedAssignment);
+            setDeletedByRequest(true);
+          }
+          return;
         }
 
         const [classroomData, rubricData, criteriaData, submissionData] =
@@ -347,6 +366,18 @@ export default function StudentAssignmentDetails() {
           className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"
         >
           {error}
+        </div>
+      ) : deletedByRequest ? (
+        <div
+          role="status"
+          className="rounded-xl border border-[#b7e4d5] bg-[#e1f2ed] p-5 text-sm text-[#105f5b]"
+        >
+          <h1 className="text-lg font-bold">Assignment removed</h1>
+          <p className="mt-2">
+            Your teacher approved your deletion request for this assignment.
+            It is no longer available to you, and you cannot submit another
+            response.
+          </p>
         </div>
       ) : assignment ? (
         <>

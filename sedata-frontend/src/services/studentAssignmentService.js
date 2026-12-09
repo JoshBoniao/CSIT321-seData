@@ -1,8 +1,38 @@
 
 import { getAssignments } from "../api/assignments";
 import { getSubmissions } from "../api/submissions";
+import { getStudentDeletionRequests } from "../api/deletionRequests";
 import { getClassrooms } from "./classroomService";
 import { getEnrollments } from "./enrollmentService";
+
+export function isAssignmentDeletedForStudent(assignment, deletionRequests) {
+  const normalizedTitle = (assignment.title || "Untitled Assignment")
+    .trim()
+    .toLowerCase();
+
+  return deletionRequests.some((request) => {
+    if (String(request.status).toUpperCase() !== "COMPLETED") {
+      return false;
+    }
+
+    if (
+      request.assignment_id != null &&
+      Number(request.assignment_id) === Number(assignment.id)
+    ) {
+      return true;
+    }
+
+    // Older completed requests do not have assignment_id; use their saved
+    // classroom and title to continue honoring those approvals.
+    return (
+      request.assignment_id == null &&
+      Number(request.classroom_id) === Number(assignment.classroomId) &&
+      String(request.assignment_title || "Untitled Assignment")
+        .trim()
+        .toLowerCase() === normalizedTitle
+    );
+  });
+}
 
 export async function getStudentAssignments(studentId) {
   const normalizedStudentId = Number(studentId);
@@ -21,11 +51,13 @@ export async function getStudentAssignments(studentId) {
     classroomData,
     enrollmentData,
     submissionData,
+    deletionRequestData,
   ] = await Promise.all([
     getAssignments(),
     getClassrooms(),
     getEnrollments(),
     getSubmissions(),
+    getStudentDeletionRequests(normalizedStudentId),
   ]);
 
   // Validate the API responses
@@ -33,7 +65,8 @@ export async function getStudentAssignments(studentId) {
     !Array.isArray(assignmentData) ||
     !Array.isArray(classroomData) ||
     !Array.isArray(enrollmentData) ||
-    !Array.isArray(submissionData)
+    !Array.isArray(submissionData) ||
+    !Array.isArray(deletionRequestData)
   ) {
     throw new Error(
       "The server returned unexpected assignment data."
@@ -91,7 +124,7 @@ export async function getStudentAssignments(studentId) {
     (assignment) =>
       enrolledClassroomIds.has(
         Number(assignment.classroomId)
-      )
+      ) && !isAssignmentDeletedForStudent(assignment, deletionRequestData)
   );
 
   // Combine assignment, classroom and submission information

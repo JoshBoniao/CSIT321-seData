@@ -5,6 +5,8 @@ import StudentLayout from "../../components/student/StudentLayout";
 import { getClassrooms } from "../../services/classroomService";
 import { getEnrollments } from "../../services/enrollmentService";
 import { getAssignments } from "../../api/assignments";
+import { getStudentDeletionRequests } from "../../api/deletionRequests";
+import { isAssignmentDeletedForStudent } from "../../services/studentAssignmentService";
 import useCurrentTime from "../../hooks/useCurrentTime";
 
 function formatDate(value) {
@@ -113,10 +115,12 @@ export default function StudentClassroomDetails() {
           throw new Error("Invalid classroom ID.");
         }
 
-        const [classroomData, enrollmentData] = await Promise.all([
-          getClassrooms(),
-          getEnrollments(),
-        ]);
+        const [classroomData, enrollmentData, deletionRequestData] =
+          await Promise.all([
+            getClassrooms(),
+            getEnrollments(),
+            getStudentDeletionRequests(studentId),
+          ]);
 
         const isEnrolled = enrollmentData.some(
           (enrollment) =>
@@ -139,7 +143,9 @@ export default function StudentClassroomDetails() {
         const assignmentData = await getAssignments();
 
         const classroomAssignments = assignmentData.filter(
-          (assignment) => Number(assignment.classroomId) === classroomId,
+          (assignment) =>
+            Number(assignment.classroomId) === classroomId &&
+            !isAssignmentDeletedForStudent(assignment, deletionRequestData),
         );
 
         if (active) {
