@@ -10,6 +10,7 @@ import com.csit321g3.repository.AssignmentRepository;
 import com.csit321g3.repository.RubricCriterionRepository;
 import com.csit321g3.repository.RubricRepository;
 import com.csit321g3.repository.SubmissionRepository;
+import com.csit321g3.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -37,6 +38,9 @@ public class AiEvaluationService {
     private SubmissionRepository submissionRepository;
 
     @Autowired
+    private UserRepository users;
+
+    @Autowired
     private AssignmentRepository assignmentRepository;
 
     @Autowired
@@ -60,7 +64,7 @@ public class AiEvaluationService {
     private final RestClient restClient = RestClient.create();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    // Generate an anonymized AI evaluation using Gemini and save it
+    // Remove known identifiers before sending assignment work to Gemini.
     public AiEvaluation generateWithAi(Integer submissionId) {
         if (submissionId == null) {
             throw new IllegalArgumentException("Submission ID is required.");
@@ -89,8 +93,23 @@ public class AiEvaluationService {
             maxPoints = 100;
         }
 
-        String submissionText = buildAnonymizedSubmissionText(submission);
-        String prompt = buildEvaluationPrompt(assignment, rubric, criteria, maxPoints, submissionText);
+        if (submission.getStudent_id() == null) {
+            throw new IllegalArgumentException("The submitter could not be verified. Grade this submission manually.");
+        }
+        var student = users.findById(submission.getStudent_id())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "The submitter could not be verified. Grade this submission manually."));
+        if (student.getUsername() == null || student.getUsername().isBlank()
+                || student.getEmail() == null || student.getEmail().isBlank()) {
+            throw new IllegalArgumentException(
+                    "The submitter's identifiers could not be checked. Grade this submission manually.");
+        }
+        String submissionText = GradingRedaction.redact(buildSubmissionText(submission), student);
+        if (!GradingRedaction.hasReadableWork(submissionText)) {
+            throw new IllegalArgumentException("No readable work remains after removing identifiers. Grade it manually.");
+        }
+        String prompt = GradingRedaction.redact(
+                buildEvaluationPrompt(assignment, rubric, criteria, maxPoints, submissionText), student);
 
         String responseBody;
         try {
@@ -113,7 +132,7 @@ public class AiEvaluationService {
                     .body(String.class);
         } catch (RestClientResponseException ex) {
             throw new IllegalStateException(
-                    "Gemini API error (" + ex.getStatusCode().value() + "): " + ex.getResponseBodyAsString(),
+                    "Gemini API error (" + ex.getStatusCode().value() + ").",
                     ex);
         } catch (Exception ex) {
             throw new IllegalStateException("Failed to reach Gemini API: " + ex.getMessage(), ex);
@@ -141,7 +160,7 @@ public class AiEvaluationService {
         return evaluate(evaluation);
     }
 
-    private String buildAnonymizedSubmissionText(Submission submission) {
+    private String buildSubmissionText(Submission submission) {
         StringBuilder sb = new StringBuilder();
         if (submission.getContent() != null && !submission.getContent().isBlank()) {
             sb.append(submission.getContent().trim());
@@ -152,7 +171,6 @@ public class AiEvaluationService {
                 if (sb.length() > 0) {
                     sb.append("\n\n");
                 }
-                sb.append("[Attached file: ").append(submission.getAttachment_name()).append("]\n");
                 sb.append(attachmentTextExtractor.read(file));
             } catch (IOException | IllegalArgumentException e) {
                 throw new IllegalArgumentException(
@@ -175,7 +193,7 @@ public class AiEvaluationService {
             String submissionText) {
 
         StringBuilder sb = new StringBuilder();
-        sb.append("You are an academic grading assistant evaluating an anonymized student submission.\n");
+        sb.append("You are an academic grading assistant evaluating a student submission.\n");
         sb.append("Return ONLY valid JSON with two keys: \"ai_score\" (number from 0 to ")
                 .append(maxPoints)
                 .append(") and \"feedback\" (concise constructive feedback explaining strengths, gaps, and rubric breakdown).\n\n");
@@ -191,7 +209,7 @@ public class AiEvaluationService {
             sb.append("No rubric provided. Score out of ").append(maxPoints).append(" points.\n");
         }
 
-        sb.append("\nAnonymized Student Submission:\n").append(submissionText);
+        sb.append("\nStudent Submission:\n").append(submissionText);
         return sb.toString();
     }
 

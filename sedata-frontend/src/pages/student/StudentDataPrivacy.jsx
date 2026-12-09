@@ -615,7 +615,9 @@ export default function StudentDataPrivacy() {
               </h2>
 
               <p className="mt-2 text-sm leading-relaxed text-[#546b7d]">
-                Your submitted work is stored for academic assessment. Retention
+                Your submitted work is stored for academic assessment. AI evaluation
+                sends written and extracted attachment text to Gemini after removing
+                known identifiers and omitting filenames. Retention
                 deadlines are calculated after grade finalization. You may
                 request deletion of your stored submissions, subject to teacher
                 approval.
