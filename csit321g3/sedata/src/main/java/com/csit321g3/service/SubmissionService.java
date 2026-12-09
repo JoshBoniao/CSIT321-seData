@@ -2,12 +2,17 @@ package com.csit321g3.service;
 
 import com.csit321g3.entity.Submission;
 import com.csit321g3.repository.SubmissionRepository;
+import com.csit321g3.repository.AssignmentRepository;
+import com.csit321g3.repository.EnrollmentRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Path;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -19,6 +24,12 @@ public class SubmissionService {
 
     @Autowired
     private AttachmentStorageService attachmentStorageService;
+
+    @Autowired
+    private AssignmentRepository assignments;
+
+    @Autowired
+    private EnrollmentRepository enrollments;
 
     // Create a text-only submission with consent
     public Submission submit(
@@ -55,6 +66,16 @@ public class SubmissionService {
         if (!hasContent && !hasAttachment) {
             throw new IllegalArgumentException(
                     "Provide a written response or attach a file.");
+        }
+
+        var assignment = assignments.findById(submission.getAssignment_id().longValue())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assignment not found."));
+        if (assignment.getClassroomId() == null
+                || !enrollments.isEnrolled(assignment.getClassroomId(), submission.getStudent_id())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not enrolled in this classroom.");
+        }
+        if (assignment.getDueDate() != null && Instant.now().isAfter(assignment.getDueDate())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The submission deadline has passed.");
         }
 
         LocalDateTime currentTime = LocalDateTime.now();

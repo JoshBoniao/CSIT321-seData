@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.MediaType;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -27,7 +28,6 @@ public class SubmissionController {
             @RequestParam(value = "consent_given", defaultValue = "false") boolean consentGiven) {
         access.requireStudent();
         submission.setStudent_id(access.userId());
-        requireEnrollment(submission.getAssignment_id());
 
         try {
             return ResponseEntity.status(201)
@@ -35,6 +35,8 @@ public class SubmissionController {
                             submission,
                             consentGiven));
 
+        } catch (ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode()).body(e.getReason());
         } catch (IllegalArgumentException e) {
 
             return ResponseEntity.badRequest()
@@ -50,7 +52,6 @@ public class SubmissionController {
             @RequestParam(value = "attachment", required = false) MultipartFile attachment,
             @RequestParam(value = "consent_given", defaultValue = "false") boolean consentGiven) {
         access.requireStudent();
-        requireEnrollment(assignmentId);
 
         try {
             Submission submission = new Submission();
@@ -67,6 +68,8 @@ public class SubmissionController {
             return ResponseEntity.status(201)
                     .body(savedSubmission);
 
+        } catch (ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode()).body(e.getReason());
         } catch (IllegalArgumentException e) {
 
             return ResponseEntity.badRequest()
@@ -123,9 +126,5 @@ public class SubmissionController {
 
             return ResponseEntity.notFound().build();
         }
-    }
-
-    private void requireEnrollment(Integer assignmentId) {
-        access.require(assignmentId != null && access.canReadAssignment(assignmentId.longValue()));
     }
 }
