@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AuthHeader from "../components/auth/AuthHeader";
+import AuthField from "../components/auth/AuthField";
 
 import { post } from "../api/client.js";
 
@@ -75,38 +77,11 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-[#f4f7f8] text-[#183044]">
       {/* Top Header */}
-      <header className="border-b border-[#dce5ea] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link to="/login" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#105f5b] text-white">
-              <svg
-                className="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
-            </div>
-            <span className="text-xl font-bold tracking-tight text-[#183044]">
-              se<span className="text-[#105f5b]">Data</span>
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <Link
-              to="/login"
-              className="rounded-lg border border-[#dce5ea] bg-white px-4 py-2 text-sm font-semibold text-[#183044] transition hover:bg-[#f4f7f8]"
-            >
-              Sign in
-            </Link>
-          </div>
-        </div>
-      </header>
+      <AuthHeader
+        actionTo="/login"
+        actionLabel="Sign in"
+        variant="outline"
+      />
 
       {/* Main Content */}
       <main className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-start lg:py-12">
@@ -222,24 +197,15 @@ export default function RegisterPage() {
                 />
               </div>
 
-              <div>
-                <label
-                  htmlFor="reg-email"
-                  className="mb-1.5 block text-xs font-semibold text-[#183044]"
-                >
-                  Institutional email
-                </label>
-                <input
-                  id="reg-email"
-                  name="email"
-                  type="email"
-                  placeholder="name@cit.edu"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                  className="w-full rounded-lg border border-[#dce5ea] bg-white px-3.5 py-2.5 text-sm text-[#183044] placeholder-[#8ba0b0] transition focus:border-[#105f5b] focus:ring-2 focus:ring-[#105f5b]/20 focus:outline-none"
-                />
-              </div>
+              <AuthField
+                id="reg-email"
+                name="email"
+                label="Institutional email"
+                type="email"
+                placeholder="name@cit.edu"
+                value={form.email}
+                onChange={handleChange}
+              />
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
