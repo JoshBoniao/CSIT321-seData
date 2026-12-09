@@ -1,6 +1,7 @@
 package com.csit321g3.controller;
 
 import java.util.Optional;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.csit321g3.dto.AuthResponse;
 import com.csit321g3.dto.LoginRequest;
+import com.csit321g3.dto.RegistrationRequest;
 import com.csit321g3.entity.User;
 import com.csit321g3.repository.UserRepository;
 
@@ -28,23 +30,27 @@ public class AuthController {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user) {
-        if (userRepo.findByEmail(user.getEmail()).isPresent()) {
+    public ResponseEntity<?> register(@RequestBody RegistrationRequest input) {
+        if (input.username() == null || input.username().isBlank()
+                || input.email() == null || input.email().isBlank()
+                || !validPassword(input.password())) {
+            return ResponseEntity.badRequest().body(
+                    "Name and email are required. Password must be at least 6 characters and at most 72 UTF-8 bytes.");
+        }
+        String email = input.email().trim();
+        if (userRepo.findByEmail(email).isPresent()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Email is already registered.");
         }
 
         // Normalize role to lowercase ("student" or "teacher")
-        String role = (user.getRole() != null) ? user.getRole().trim().toLowerCase() : "student";
+        String role = input.role() == null ? "student" : input.role().trim().toLowerCase(java.util.Locale.ROOT);
         if (!role.equals("student") && !role.equals("teacher")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Invalid role. Must be 'student' or 'teacher'.");
         }
-        user.setRole(role);
-
-        // Hash password before saving to MySQL
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        User savedUser = userRepo.save(user);
+        User savedUser = userRepo.save(new User(
+                null, input.username().trim(), passwordEncoder.encode(input.password()), email, role));
 
         return ResponseEntity.ok(new AuthResponse(
                 savedUser.getUser_id(),
@@ -57,7 +63,12 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
-        Optional<User> userOpt = userRepo.findByEmail(request.getEmail());
+        if (request.getEmail() == null || request.getEmail().isBlank()
+                || request.getPassword() == null
+                || request.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password.");
+        }
+        Optional<User> userOpt = userRepo.findByEmail(request.getEmail().trim());
 
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -79,5 +90,10 @@ public class AuthController {
                 user.getRole(),
                 "Login successful"
         ));
+    }
+
+    private boolean validPassword(String password) {
+        return password != null && password.length() >= 6
+                && password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
 }

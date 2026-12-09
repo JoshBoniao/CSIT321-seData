@@ -2,52 +2,24 @@ package com.csit321g3.controller;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.csit321g3.entity.User;
-import com.csit321g3.service.UserService;
+import com.csit321g3.dto.UserSummary;
+import com.csit321g3.repository.UserRepository;
 
 @RestController
-@RequestMapping(method = RequestMethod.GET, path = "/api/user")
+@RequestMapping("/api/user")
 public class UserController {
+    private final UserRepository users;
 
-    @Autowired
-    UserService userv;
-
-    public UserController() {
+    public UserController(UserRepository users) {
+        this.users = users;
     }
 
-    // C - Create
-    @PostMapping("/post")
-    public User postUser(@RequestBody User user) {
-        return userv.postUser(user);
-    }
-
-    // R - Read
     @GetMapping("/get")
-    public List<User> getAllUsers() {
-        return userv.getAllUsers();
-    }
-
-    // U - Update
-    @PutMapping("/put/{id}")
-    public User putUserDetails(@PathVariable Integer id, @RequestBody User newUserDetails) {
-        return userv.putUserDetails(id, newUserDetails);
-    }
-
-    // D - Delete
-    @DeleteMapping("/delete/{id}")
-    public String deleteUser(@PathVariable Integer id) {
-        return userv.deleteUser(id);
+    public List<UserSummary> getAllUsers() {
+        return users.findAll().stream().map(UserSummary::from).toList();
     }
 }
