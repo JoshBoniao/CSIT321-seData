@@ -1,6 +1,12 @@
 
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import StudentLayout from "../../components/student/StudentLayout";
+import { getClassrooms } from "../../services/classroomService";
+import { getEnrollments } from "../../services/enrollmentService";
+import { getStudentAssignments } from "../../services/studentAssignmentService";
+import { getStudentGrades } from "../../services/studentGradeService";
+
 
 function MetricCard({ label, value }) {
   return (
@@ -16,26 +22,164 @@ function MetricCard({ label, value }) {
   );
 }
 
+function AssignmentPreview({ loading, error, assignments }) {
+  if (loading) {
+    return (
+      <p className="py-8 text-center text-sm text-[#546b7d]">
+        Loading assignments...
+      </p>
+    );
+  }
+
+  if (error) {
+    return (
+      <p role="alert" className="py-8 text-center text-sm text-red-700">
+        Could not load assignments. Try refreshing the page.
+      </p>
+    );
+  }
+
+  if (assignments.length === 0) {
+    return (
+      <p className="py-8 text-center text-sm text-[#546b7d]">
+        No assignments are available in your classrooms yet.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {assignments.slice(0, 3).map((assignment) => (
+        <Link
+          key={assignment.assignmentId}
+          to={`/student-assignments/${assignment.assignmentId}`}
+          className="block rounded-lg border border-[#dce5ea] bg-[#f8fafc] p-4 hover:border-[#105f5b]"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-[#183044]">
+                {assignment.assignmentTitle}
+              </h3>
+              <p className="mt-1 text-sm text-[#546b7d]">
+                {assignment.classroomName}
+              </p>
+              <p className="mt-2 text-xs text-[#546b7d]">
+                Due:{" "}
+                {assignment.dueDate
+                  ? new Date(assignment.dueDate).toLocaleString()
+                  : "No due date"}
+              </p>
+            </div>
+            <span className="text-sm font-medium text-[#105f5b]">
+              {assignment.hasSubmission
+                ? "Submitted"
+                : "Awaiting submission"}
+            </span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export default function StudentDashboard() {
   const user = JSON.parse(
     localStorage.getItem("user") || "{}"
   );
+  const [awaitingSubmissionCount, setAwaitingSubmissionCount] = useState(null);
+  const [gradedAssignmentCount, setGradedAssignmentCount] = useState(null);
+  const studentId = Number(user.user_id);
+  const [classroomCount, setClassroomCount] = useState(null);
+  const [studentAssignments, setStudentAssignments] = useState([]);
+  const [assignmentsLoading, setAssignmentsLoading] = useState(true);
+  const [assignmentsError, setAssignmentsError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadClassroomCount() {
+      try {
+        const [classrooms, enrollments] = await Promise.all([
+          getClassrooms(),
+          getEnrollments(),
+        ]);
+
+        const joinedClassrooms = classrooms.filter((classroom) =>
+          enrollments.some(
+            (enrollment) =>
+              Number(enrollment.student_id) === studentId &&
+              Number(enrollment.classroom_id) === Number(classroom.id)
+          )
+        );
+
+        if (active) {
+          setClassroomCount(joinedClassrooms.length);
+        }
+      } catch (error) {
+        console.error("Could not load the student's classrooms:", error);
+      }
+    }
+
+    void loadClassroomCount();
+
+    return () => {
+      active = false;
+    };
+  }, [studentId]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadAssignmentCounts() {
+      try {
+        const [assignments, grades] = await Promise.all([
+          getStudentAssignments(studentId),
+          getStudentGrades(studentId),
+        ]);
+        if (active) {
+          setStudentAssignments(assignments);
+          setAssignmentsLoading(false);
+        }
+
+        if (active) {
+          setAwaitingSubmissionCount(
+            assignments.filter((assignment) => !assignment.hasSubmission).length
+          );
+          setGradedAssignmentCount(
+            grades.filter((grade) => grade.status === "finalized").length
+          );
+        }
+      } catch (error) {
+        if (active) {
+          setAssignmentsLoading(false);
+          setAssignmentsError(true);
+        }
+        console.error("Could not load student assignment counts:", error);
+      }
+    }
+
+    void loadAssignmentCounts();
+
+    return () => {
+      active = false;
+    };
+  }, [studentId]);
 
   const metrics = [
     {
       id: "classrooms",
       label: "Joined classrooms",
-      value: "—",
+      value: classroomCount ?? "—",
     },
     {
       id: "awaiting",
       label: "Awaiting submission",
-      value: "—",
+      value: awaitingSubmissionCount ?? "—",
     },
     {
       id: "graded",
       label: "Graded assignments",
-      value: "—",
+      value: gradedAssignmentCount ?? "—",
     },
   ];
 
@@ -90,21 +234,20 @@ export default function StudentDashboard() {
             Assignments
           </h2>
 
-          <button
-            type="button"
-            disabled
-            title="Coming soon"
-            className="cursor-not-allowed text-sm font-semibold text-slate-400"
+          <Link
+            to="/student-assignments"
+            className="text-sm font-semibold text-[#105f5b]"
           >
             View all →
-          </button>
+          </Link>
         </div>
 
-        <div className="rounded-lg border border-dashed border-[#dce5ea] px-4 py-8 text-center">
-          <p className="text-sm text-[#546b7d]">
-            Assignment data is not yet available.
-          </p>
-        </div>
+        <AssignmentPreview
+          loading={assignmentsLoading}
+          error={assignmentsError}
+          assignments={studentAssignments}
+        />
+
       </section>
     </StudentLayout>
   );
