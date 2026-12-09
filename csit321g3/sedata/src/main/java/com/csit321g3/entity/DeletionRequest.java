@@ -18,7 +18,7 @@ public class DeletionRequest {
     private Integer student_id;
 
     @Column(nullable = false)
-    private Integer classroom_id;
+    private Long classroom_id;
 
     @Column(nullable = false, length = 255)
     private String assignment_title;
@@ -66,11 +66,11 @@ public class DeletionRequest {
         this.student_id = student_id;
     }
 
-    public Integer getClassroom_id() {
+    public Long getClassroom_id() {
         return classroom_id;
     }
 
-    public void setClassroom_id(Integer classroom_id) {
+    public void setClassroom_id(Long classroom_id) {
         this.classroom_id = classroom_id;
     }
 

@@ -29,7 +29,7 @@ public interface DeletionRequestRepository
             ORDER BY d.requested_at DESC, d.id DESC
             """)
     List<DeletionRequest> findByClassroomId(
-            @Param("classroomId") Integer classroomId);
+            @Param("classroomId") Long classroomId);
 
     // Retrieve an existing request for a submission
     @Query("""
@@ -53,7 +53,7 @@ public interface DeletionRequestRepository
             ORDER BY d.requested_at DESC, d.id DESC
             """)
     List<DeletionRequest> findByClassroomIdAndStatus(
-            @Param("classroomId") Integer classroomId,
+            @Param("classroomId") Long classroomId,
             @Param("status") String status);
 
     // Lock a deletion request while it is being processed
@@ -73,7 +73,7 @@ public interface DeletionRequestRepository
             AND c.teacher_id = :teacherId
             """, nativeQuery = true)
     long countClassroomOwnership(
-            @Param("classroomId") Integer classroomId,
+            @Param("classroomId") Long classroomId,
             @Param("teacherId") Integer teacherId);
 
     // Retrieve deletion requests from classrooms owned by a teacher

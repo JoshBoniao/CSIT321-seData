@@ -89,8 +89,7 @@ public class DeletionRequestService {
                 request.setSubmission_id(submissionId);
                 request.setStudent_id(studentId);
 
-                request.setClassroom_id(
-                                Math.toIntExact(assignment.getClassroomId()));
+                request.setClassroom_id(assignment.getClassroomId());
 
                 request.setAssignment_title(
                                 assignment.getTitle() != null

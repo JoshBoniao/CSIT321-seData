@@ -116,7 +116,7 @@ class SedataApplicationTests {
 
         var request = new DeletionRequest();
         request.setSubmission_id(expiredId);
-        request.setClassroom_id(room.getId().intValue());
+        request.setClassroom_id(room.getId());
         request.setStudent_id(5);
         request.setAssignment_title("Retention");
         request.setStatus(DeletionRequest.PENDING);
