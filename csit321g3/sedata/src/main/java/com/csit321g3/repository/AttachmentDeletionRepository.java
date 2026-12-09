@@ -1,10 +1,8 @@
 package com.csit321g3.repository;
 
 import com.csit321g3.entity.AttachmentDeletion;
-import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
@@ -14,7 +12,6 @@ public interface AttachmentDeletionRepository extends JpaRepository<AttachmentDe
     @Query("select a.filename from AttachmentDeletion a where a.filename > :after order by a.filename")
     List<String> findQueuedFiles(String after, Pageable page);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select a from AttachmentDeletion a where a.filename = :filename")
+    @Query(value = "select * from attachment_deletion where filename = :filename for update", nativeQuery = true)
     Optional<AttachmentDeletion> findByFilenameForUpdate(String filename);
 }

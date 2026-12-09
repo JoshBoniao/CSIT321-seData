@@ -7,8 +7,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface SubmissionRepository
         extends JpaRepository<Submission, Integer> {
-    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
-    @org.springframework.data.jpa.repository.Query("select s from Submission s where s.id = :id")
+    @org.springframework.data.jpa.repository.Query(
+            value = "select * from submission where id = :id for update", nativeQuery = true)
     java.util.Optional<Submission> findByIdForUpdate(Integer id);
 
     @org.springframework.data.jpa.repository.Query("""
