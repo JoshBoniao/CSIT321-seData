@@ -9,6 +9,8 @@ export default function RegisterPage() {
     email: "",
     password: "",
     confirmPassword: "",
+    role: "student",
+    teacherAcknowledged: false,
   });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -21,10 +23,11 @@ export default function RegisterPage() {
   }, []);
 
   function handleChange(e) {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
     setForm({
       ...form,
-      [name]: value,
+      [name]: type === "checkbox" ? checked : value,
+      ...(name === "role" && value === "student" ? { teacherAcknowledged: false } : {}),
     });
   }
 
@@ -49,14 +52,19 @@ export default function RegisterPage() {
       return;
     }
 
+    if (form.role === "teacher" && !form.teacherAcknowledged) {
+      setError("Please acknowledge the confidentiality of student records.");
+      return;
+    }
+
     setError("");
     setLoading(true);
 
     try {
-      const data = await post("/api/auth/register", { username, email, password });
+      const data = await post("/api/auth/register", { username, email, password, role: form.role });
       localStorage.setItem("user", JSON.stringify(data));
 
-      navigate("/student-dashboard");
+      navigate(data.role === "teacher" ? "/TeacherDashboard" : "/student-dashboard");
     } catch (err) {
       setError(err.message || "Unable to complete registration.");
     } finally {
@@ -114,7 +122,7 @@ export default function RegisterPage() {
               Create your seData account
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[#546b7d]">
-              Create a student account to join classrooms and submit work. Existing teachers can sign in with their approved accounts.
+              Choose Student to join classrooms or Teacher to create and manage them.
             </p>
           </div>
 
@@ -156,7 +164,7 @@ export default function RegisterPage() {
                 Register new account
               </h2>
               <p className="mt-1.5 text-sm text-[#546b7d]">
-                Complete your profile to create a student account.
+                Choose your role and complete your profile.
               </p>
             </div>
 
@@ -167,6 +175,33 @@ export default function RegisterPage() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              <fieldset>
+                <legend className="mb-1.5 text-xs font-semibold text-[#183044]">
+                  Account role
+                </legend>
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    ["student", "Student", "Join classes and submit work"],
+                    ["teacher", "Teacher", "Manage classes and rubrics"],
+                  ].map(([role, label, description]) => (
+                    <label key={role} className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name="role"
+                        value={role}
+                        checked={form.role === role}
+                        onChange={handleChange}
+                        className="peer sr-only"
+                      />
+                      <span className="block rounded-xl border border-[#dce5ea] bg-white p-3.5 transition hover:bg-[#f4f7f8] peer-checked:border-[#105f5b] peer-checked:bg-[#e1f2ed] peer-focus-visible:ring-2 peer-focus-visible:ring-[#105f5b]">
+                        <span className="block text-sm font-bold text-[#183044]">{label}</span>
+                        <span className="mt-0.5 block text-xs text-[#546b7d]">{description}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
               <div>
                 <label
                   htmlFor="reg-username"
@@ -254,6 +289,19 @@ export default function RegisterPage() {
                   />
                 </div>
               </div>
+
+              {form.role === "teacher" && (
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#c6e2d8] bg-[#e1f2ed] p-3.5 text-xs text-[#183044]">
+                  <input
+                    type="checkbox"
+                    name="teacherAcknowledged"
+                    checked={form.teacherAcknowledged}
+                    onChange={handleChange}
+                    className="mt-0.5 h-4 w-4 cursor-pointer accent-[#105f5b]"
+                  />
+                  <span>I agree to keep student records confidential.</span>
+                </label>
+              )}
 
               <button
                 type="submit"

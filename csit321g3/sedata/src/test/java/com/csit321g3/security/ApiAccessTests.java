@@ -29,6 +29,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -67,6 +69,30 @@ class ApiAccessTests {
         mvc.perform(get("/api/submissions/get").session(session)).andExpect(status().isOk());
         mvc.perform(post("/api/auth/logout").header("X-SEData-Request", "1").session(session))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void signupAcceptsTeacherAndRejectsUnknownRoles() throws Exception {
+        when(users.save(any(User.class))).thenAnswer(invocation -> {
+            User account = invocation.getArgument(0);
+            assertTrue(new BCryptPasswordEncoder().matches("test-password", account.getPassword()));
+            account.setUser_id(21);
+            return account;
+        });
+        MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        String registration = """
+                {"username":"Test Teacher","email":"signup@example.test","password":"test-password","role":"%s"}
+                """;
+        mvc.perform(post("/api/auth/register")
+                .header("X-SEData-Request", "1").contentType("application/json")
+                .content(registration.formatted("administrator")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/auth/register")
+                .header("X-SEData-Request", "1").contentType("application/json")
+                .content(registration.formatted("teacher")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.role").value("teacher"))
+                .andExpect(jsonPath("$.password").doesNotExist());
     }
 
     @Test

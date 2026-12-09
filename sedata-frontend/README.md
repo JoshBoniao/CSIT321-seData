@@ -10,9 +10,8 @@ origin, forward /api requests to Spring and serve index.html for application rou
 Set SEDATA_SECURE_COOKIE=true on the deployed backend so its session cookie is
 HTTPS-only. The Vite proxy is for local development and preview.
 
-Public registration creates student accounts. A trusted database administrator can
-promote an approved, verified account to the teacher role in tbluser. Existing
-teacher accounts should be reviewed if public teacher signup was previously enabled.
+The Create account page supports Student and Teacher accounts. Teachers acknowledge
+student-record confidentiality during signup and can manage the classrooms they own.
 Review affected accounts for password resets if an earlier version was exposed.
 Legacy rubrics attached to assignments are scoped to the assignment owner.
 To restore access to a legacy unattached rubric, assign its owner_id to the verified

@@ -46,9 +46,9 @@ public class AuthController {
 
         // Normalize role to lowercase ("student" or "teacher")
         String role = input.role() == null ? "student" : input.role().trim().toLowerCase(java.util.Locale.ROOT);
-        if (!role.equals("student")) {
+        if (!role.equals("student") && !role.equals("teacher")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Public registration is for student accounts.");
+                    .body("Select Student or Teacher as the account role.");
         }
         User savedUser = userRepo.save(new User(
                 null, input.username().trim(), passwordEncoder.encode(input.password()), email, role));
