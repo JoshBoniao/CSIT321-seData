@@ -131,30 +131,40 @@ export default function StudentDashboard() {
     let active = true;
 
     async function loadAssignmentCounts() {
-      try {
-        const [assignments, grades] = await Promise.all([
-          getStudentAssignments(studentId),
-          getStudentGrades(studentId),
-        ]);
-        if (active) {
-          setStudentAssignments(assignments);
-          setAssignmentsLoading(false);
-        }
+      const [assignmentsResult, gradesResult] = await Promise.allSettled([
+        getStudentAssignments(studentId),
+        getStudentGrades(studentId),
+      ]);
 
-        if (active) {
-          setAwaitingSubmissionCount(
-            assignments.filter((assignment) => !assignment.hasSubmission).length
-          );
-          setGradedAssignmentCount(
-            grades.filter((grade) => grade.status === "finalized").length
-          );
-        }
-      } catch (error) {
-        if (active) {
-          setAssignmentsLoading(false);
-          setAssignmentsError(true);
-        }
-        console.error("Could not load student assignment counts:", error);
+      if (!active) {
+        return;
+      }
+
+      setAssignmentsLoading(false);
+
+      if (assignmentsResult.status === "fulfilled") {
+        const assignments = assignmentsResult.value;
+        setStudentAssignments(assignments);
+        setAwaitingSubmissionCount(
+          assignments.filter((assignment) => !assignment.hasSubmission).length
+        );
+      } else {
+        setAssignmentsError(true);
+        console.error(
+          "Could not load student assignments:",
+          assignmentsResult.reason
+        );
+      }
+
+      if (gradesResult.status === "fulfilled") {
+        setGradedAssignmentCount(
+          gradesResult.value.filter((grade) => grade.status === "finalized").length
+        );
+      } else {
+        console.error(
+          "Could not load student grades:",
+          gradesResult.reason
+        );
       }
     }
 
