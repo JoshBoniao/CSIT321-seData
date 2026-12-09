@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getAssignments } from '../../api/assignments.js'
 import { getClassrooms } from '../../api/classroom.js'
-import { getScoreHistory } from '../../api/scoreHistory.js'
+import { compareScoreHistory, getScoreHistory } from '../../api/scoreHistory.js'
 import { getSubmissions } from '../../api/submissions.js'
 import { getUsers } from '../../api/users.js'
 import PageHeader from '../../components/PageHeader.jsx'
@@ -54,7 +54,7 @@ function GradeRecords() {
     })
     .filter((row) => !classroomId || String(row.classroom?.id) === classroomId)
     .filter((row) => !assignmentId || String(row.assignment?.id) === assignmentId)
-    .sort((a, b) => new Date(b.score.finalized_at) - new Date(a.score.finalized_at))
+    .sort((a, b) => compareScoreHistory(a.score, b.score))
 
   const assignmentChoices = data.assignments.filter(
     (a) => !classroomId || String(a.classroomId) === classroomId

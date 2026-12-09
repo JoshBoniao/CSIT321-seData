@@ -15,6 +15,13 @@ export const getLatestScore = (submissionId) =>
 export const finalizeScore = (score) =>
   post('/api/score-history/post', score)
 
+export function compareScoreHistory(a, b) {
+  return (
+    Date.parse(b.finalized_at) - Date.parse(a.finalized_at) ||
+    Number(b.id) - Number(a.id)
+  )
+}
+
 export function latestScoreFor(history, submissionId) {
   if (!Array.isArray(history)) {
     return null
@@ -25,9 +32,5 @@ export function latestScoreFor(history, submissionId) {
       (record) =>
         Number(record.submission_id) === Number(submissionId)
     )
-    .sort(
-      (a, b) =>
-        new Date(b.finalized_at).getTime() -
-        new Date(a.finalized_at).getTime()
-    )[0] ?? null
+    .sort(compareScoreHistory)[0] ?? null
 }

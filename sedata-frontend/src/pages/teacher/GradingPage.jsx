@@ -5,7 +5,7 @@ import { logAction } from '../../api/auditLog.js'
 import { generateAiEvaluation, getEvaluationBySubmissionId } from '../../api/evaluations.js'
 import { getCriteria } from '../../api/rubricCriteria.js'
 import { getRubrics } from '../../api/rubrics.js'
-import { finalizeScore, getScoreHistory } from '../../api/scoreHistory.js'
+import { compareScoreHistory, finalizeScore, getScoreHistory } from '../../api/scoreHistory.js'
 import { getSubmissionById } from '../../api/submissions.js'
 import { getUsers } from '../../api/users.js'
 import Card from '../../components/Card.jsx'
@@ -36,7 +36,7 @@ function loadGrading(submissionId) {
       evaluation,
       history: history
         .filter((h) => h.submission_id === submission.id)
-        .sort((a, b) => new Date(b.finalized_at) - new Date(a.finalized_at)),
+        .sort(compareScoreHistory),
     }
   })
 }
@@ -135,7 +135,7 @@ async function handleAiEvaluate() {
             {assignment ? assignment.title : 'Assignment ' + submission.assignment_id}
           </h3>
           <p className="text-sm text-[#546b7d]">
-            {student ? student.username : 'Student ' + submission.student_id} · Submitted{' '}
+            {student ? student.username : 'Student ' + submission.student_id} Â· Submitted{' '}
             {formatDate(submission.submitted_at)}
           </p>
           {assignment?.instructions && (
@@ -243,9 +243,9 @@ async function handleAiEvaluate() {
               <ul className="grid gap-2">
                 {history.map((h) => (
                   <li key={h.id} className="text-base">
-                    {h.final_score} · {h.scored_by}
+                    {h.final_score} Â· {h.scored_by}
                     {h.challenge_id && ' (challenge ' + h.challenge_id + ')'}
-                    <span className="text-sm text-[#546b7d]"> · {formatDate(h.finalized_at)}</span>
+                    <span className="text-sm text-[#546b7d]"> Â· {formatDate(h.finalized_at)}</span>
                   </li>
                 ))}
               </ul>

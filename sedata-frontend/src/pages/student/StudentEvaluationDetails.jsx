@@ -7,6 +7,7 @@ import { getClassrooms } from "../../services/classroomService";
 import { getEvaluationBySubmissionId } from "../../api/evaluations";
 import StudentChallengeSection from "../../components/student/StudentChallengeSection";
 import {
+  compareScoreHistory,
   getScoreHistoryBySubmissionId,
   latestScoreFor,
 } from "../../api/scoreHistory";
@@ -459,12 +460,7 @@ export default function StudentEvaluationDetails() {
 
         const sortedHistory = scoreHistoryData
           .filter((item) => Number(item.submission_id) === submissionId)
-          .sort(
-            (a, b) =>
-              new Date(b.finalized_at).getTime() -
-                new Date(a.finalized_at).getTime() ||
-              Number(b.id) - Number(a.id),
-          );
+          .sort(compareScoreHistory);
 
         if (active) {
           setSubmission(submissionData);
