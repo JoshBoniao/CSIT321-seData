@@ -50,7 +50,7 @@ public class DeletionRequestService {
 
                 // Retrieve the original submission
                 Submission submission = submissionRepository
-                                .findById(submissionId)
+                                .findByIdForUpdate(submissionId)
                                 .orElseThrow(() -> new IllegalArgumentException(
                                                 "Submission not found."));
 

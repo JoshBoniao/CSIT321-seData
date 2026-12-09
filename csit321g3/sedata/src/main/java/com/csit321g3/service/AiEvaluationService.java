@@ -55,6 +55,9 @@ public class AiEvaluationService {
     @Autowired
     private AttachmentTextExtractor attachmentTextExtractor;
 
+    @Autowired
+    private org.springframework.transaction.support.TransactionTemplate transactions;
+
     @Value("${gemini.api.key:}")
     private String geminiApiKey;
 
@@ -215,14 +218,17 @@ public class AiEvaluationService {
 
     // Save or update an AI evaluation
     public AiEvaluation evaluate(AiEvaluation evaluation) {
+        return transactions.execute(status -> saveEvaluation(evaluation));
+    }
+
+    private AiEvaluation saveEvaluation(AiEvaluation evaluation) {
 
         if (evaluation.getSubmission_id() == null) {
             throw new IllegalArgumentException(
                     "Submission ID is required.");
         }
 
-        if (!submissionRepository.existsById(
-                evaluation.getSubmission_id())) {
+        if (submissionRepository.findByIdForUpdate(evaluation.getSubmission_id()).isEmpty()) {
             throw new IllegalArgumentException(
                     "Submission does not exist.");
         }

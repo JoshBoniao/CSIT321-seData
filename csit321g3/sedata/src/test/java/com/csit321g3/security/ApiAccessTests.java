@@ -8,6 +8,7 @@ import com.csit321g3.entity.User;
 import com.csit321g3.repository.*;
 import com.csit321g3.service.AttachmentStorageService;
 import com.csit321g3.service.SubmissionService;
+import com.csit321g3.service.SubmissionCleanupService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -105,6 +106,7 @@ class ApiAccessTests {
         @Bean AssignmentRepository assignmentRepository() { return mock(AssignmentRepository.class); }
         @Bean SubmissionRepository submissionRepository() { return mock(SubmissionRepository.class); }
         @Bean RubricRepository rubricRepository() { return mock(RubricRepository.class); }
+        @Bean SubmissionCleanupService submissionCleanup() { return mock(SubmissionCleanupService.class); }
         @Bean SubmissionService submissionService() { return new SubmissionService(); }
         @Bean AttachmentStorageService attachmentStorage() { return new AttachmentStorageService("target/test-uploads"); }
     }

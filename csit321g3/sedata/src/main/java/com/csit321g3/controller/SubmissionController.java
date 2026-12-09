@@ -3,6 +3,7 @@ package com.csit321g3.controller;
 import com.csit321g3.security.ClassroomAccess;
 import com.csit321g3.entity.Submission;
 import com.csit321g3.service.SubmissionService;
+import com.csit321g3.service.SubmissionCleanupService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,9 @@ public class SubmissionController {
 
     @Autowired
     private SubmissionService submissionService;
+
+    @Autowired
+    private SubmissionCleanupService cleanup;
 
     // Create text-only submission with consent
     @PostMapping("/post")
@@ -113,7 +117,7 @@ public class SubmissionController {
 
         try {
 
-            submissionService.deleteSubmission(id);
+            cleanup.deleteByTeacher(id, access.userId());
 
             return ResponseEntity.noContent().build();
 

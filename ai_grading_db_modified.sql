@@ -477,6 +477,13 @@ ALTER TABLE `deletion_request`
   ADD CONSTRAINT `fk_deletion_processor` FOREIGN KEY (`processed_by`) REFERENCES `tbluser` (`user_id`) ON DELETE SET NULL,
   ADD CONSTRAINT `fk_deletion_student` FOREIGN KEY (`student_id`) REFERENCES `tbluser` (`user_id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_deletion_submission` FOREIGN KEY (`submission_id`) REFERENCES `submission` (`id`) ON DELETE SET NULL;
+CREATE TABLE attachment_deletion (
+  filename varchar(255) NOT NULL,
+  PRIMARY KEY (filename)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE INDEX idx_submission_delete_after ON submission (delete_after);
+
 ALTER TABLE submission
   ADD CONSTRAINT fk_submission_assignment FOREIGN KEY (assignment_id)
   REFERENCES assignment (id) ON DELETE RESTRICT;

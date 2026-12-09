@@ -189,29 +189,4 @@ public class SubmissionService {
         return attachmentStorageService.getFile(
                 storedFilename);
     }
-
-    // Delete a submission and its attachment
-    public void deleteSubmission(Integer id) {
-
-        Submission submission = getSubmissionById(id);
-
-        String storedFilename = submission.getAttachment_path();
-
-        submissionRepository.delete(submission);
-
-        if (storedFilename != null &&
-                !storedFilename.isBlank()) {
-
-            try {
-                attachmentStorageService.deleteFile(
-                        storedFilename);
-
-            } catch (IOException exception) {
-
-                throw new IllegalStateException(
-                        "Submission deleted, but attachment cleanup failed.",
-                        exception);
-            }
-        }
-    }
 }

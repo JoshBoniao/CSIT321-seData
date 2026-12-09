@@ -19,6 +19,7 @@ public class ChallengeService {
     private SubmissionRepository submissionRepository;
 
     // Raise a new challenge
+    @org.springframework.transaction.annotation.Transactional
     public Challenge raiseChallenge(Challenge challenge) {
 
         if (challenge.getSubmission_id() == null) {
@@ -26,8 +27,7 @@ public class ChallengeService {
                     "Submission ID is required.");
         }
 
-        if (!submissionRepository.existsById(
-                challenge.getSubmission_id())) {
+        if (submissionRepository.findByIdForUpdate(challenge.getSubmission_id()).isEmpty()) {
             throw new IllegalArgumentException(
                     "Submission does not exist.");
         }

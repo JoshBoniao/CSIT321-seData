@@ -39,6 +39,10 @@ public interface DeletionRequestRepository
     Optional<DeletionRequest> findBySubmissionId(
             @Param("submissionId") Integer submissionId);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select d from DeletionRequest d where d.submission_id = :submissionId")
+    Optional<DeletionRequest> findBySubmissionIdForUpdate(Integer submissionId);
+
     // Retrieve requests by status
     List<DeletionRequest> findByStatus(String status);
 

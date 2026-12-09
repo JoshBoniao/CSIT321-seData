@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
-@Table(name = "submission")
+@Table(name = "submission", indexes = @Index(name = "idx_submission_delete_after", columnList = "delete_after"))
 public class Submission {
 
     @Id

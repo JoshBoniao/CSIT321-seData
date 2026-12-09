@@ -41,7 +41,7 @@ public class ScoreHistoryService {
                 }
 
                 Submission submission = submissionRepository
-                                .findById(scoreHistory.getSubmission_id())
+                                .findByIdForUpdate(scoreHistory.getSubmission_id())
                                 .orElseThrow(() -> new IllegalArgumentException(
                                                 "Submission does not exist."));
 
